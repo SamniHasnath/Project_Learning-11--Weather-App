@@ -2,17 +2,20 @@
     <div class="brand">🌦️ <span>WeatherView</span></div>
 
     <nav class="nav-links">
-        <a href="/dashboard" class="<%= active === 'dashboard' ? 'active' : '' %>"><span class="nav-icon">🏠</span> Overview</a>
-        <a href="/dashboard"><span class="nav-icon">🌤️</span> Weather</a>
-        <a href="/dashboard#forecast"><span class="nav-icon">📅</span> Forecast</a>
-        <a href="/dashboard#favorites"><span class="nav-icon">⭐</span> Favorites</a>
-        <a href="/dashboard#history"><span class="nav-icon">🕒</span> History</a>
-        <a href="/map" class="<%= active === 'map' ? 'active' : '' %>"><span class="nav-icon">🗺️</span> Map</a>
-        <a href="/analytics" class="<%= active === 'analytics' ? 'active' : '' %>"><span class="nav-icon">📈</span> Analytics</a>
-        <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Settings</a>
-        <a href="/help" class="<%= active === 'help' ? 'active' : '' %>"><span class="nav-icon">❓</span> Help</a>
         <% if (user.role === 'admin') { %>
             <a href="/admin" class="<%= active === 'admin' ? 'active' : '' %>"><span class="nav-icon">🛡️</span> Admin Panel</a>
+            <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Settings</a>
+            <a href="/help" class="<%= active === 'help' ? 'active' : '' %>"><span class="nav-icon">❓</span> Help</a>
+        <% } else { %>
+            <a href="/dashboard" class="<%= active === 'dashboard' ? 'active' : '' %>"><span class="nav-icon">🏠</span> Overview</a>
+            <a href="/dashboard"><span class="nav-icon">🌤️</span> Weather</a>
+            <a href="/dashboard#forecast"><span class="nav-icon">📅</span> Forecast</a>
+            <a href="/dashboard#favorites"><span class="nav-icon">⭐</span> Favorites</a>
+            <a href="/dashboard#history"><span class="nav-icon">🕒</span> History</a>
+            <a href="/map" class="<%= active === 'map' ? 'active' : '' %>"><span class="nav-icon">🗺️</span> Map</a>
+            <a href="/analytics" class="<%= active === 'analytics' ? 'active' : '' %>"><span class="nav-icon">📈</span> Analytics</a>
+            <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Settings</a>
+            <a href="/help" class="<%= active === 'help' ? 'active' : '' %>"><span class="nav-icon">❓</span> Help</a>
         <% } %>
     </nav>
 
