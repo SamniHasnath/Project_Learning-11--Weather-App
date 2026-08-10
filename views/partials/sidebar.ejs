@@ -1,0 +1,30 @@
+<aside class="sidebar">
+    <div class="brand">🌦️ <span>WeatherView</span></div>
+
+    <nav class="nav-links">
+        <a href="/dashboard" class="<%= active === 'dashboard' ? 'active' : '' %>"><span class="nav-icon">🏠</span> Overview</a>
+        <a href="/dashboard"><span class="nav-icon">🌤️</span> Weather</a>
+        <a href="/dashboard#forecast"><span class="nav-icon">📅</span> Forecast</a>
+        <a href="/dashboard#favorites"><span class="nav-icon">⭐</span> Favorites</a>
+        <a href="/dashboard#history"><span class="nav-icon">🕒</span> History</a>
+        <a href="/map" class="<%= active === 'map' ? 'active' : '' %>"><span class="nav-icon">🗺️</span> Map</a>
+        <a href="/analytics" class="<%= active === 'analytics' ? 'active' : '' %>"><span class="nav-icon">📈</span> Analytics</a>
+        <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Settings</a>
+        <a href="/help" class="<%= active === 'help' ? 'active' : '' %>"><span class="nav-icon">❓</span> Help</a>
+        <% if (user.role === 'admin') { %>
+            <a href="/admin" class="<%= active === 'admin' ? 'active' : '' %>"><span class="nav-icon">🛡️</span> Admin Panel</a>
+        <% } %>
+    </nav>
+
+    <button id="theme-toggle" class="btn-secondary" type="button">🌙 Mode</button>
+
+    <a href="/settings" class="user-card user-card-link">
+        <div class="user-name"><%= user.name %></div>
+        <div class="user-email"><%= user.email %></div>
+        <span class="role-badge role-<%= user.role %>"><%= user.role %></span>
+    </a>
+
+    <form action="/logout" method="POST">
+        <button type="submit" class="btn-logout">Log out</button>
+    </form>
+</aside>
