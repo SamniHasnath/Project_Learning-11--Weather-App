@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Admin · WeatherView' }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Admin Panel</h1>
+
+            <div class="stats-row">
+                <div class="glass-card stat-tile">
+                    <span>Total Users</span>
+                    <strong><%= stats.total_users %></strong>
+                </div>
+                <div class="glass-card stat-tile">
+                    <span>Total Searches</span>
+                    <strong><%= stats.total_searches %></strong>
+                </div>
+                <div class="glass-card stat-tile">
+                    <span>Top City</span>
+                    <strong><%= topCities.length ? topCities[0].city : '—' %></strong>
+                </div>
+            </div>
+
+            <%
+                // Server-rendered bar chart, no client JS/library needed.
+                // Rounded-top / square-baseline bar path, per the dataviz mark spec.
+                function roundedTopBarPath(x, yTop, yBase, w, r) {
+                    return `M${x},${yBase} L${x},${yTop + r} Q${x},${yTop} ${x + r},${yTop}`
+                        + ` L${x + w - r},${yTop} Q${x + w},${yTop} ${x + w},${yTop + r}`
+                        + ` L${x + w},${yBase} Z`;
+                }
+                const barChartW = 700, barChartH = 170, barPadX = 16, barPadY = 28;
+                const maxCount = Math.max(...searchesPerDay.map(d => d.count), 1);
+                const barStep = (barChartW - barPadX * 2) / searchesPerDay.length;
+                const barWidth = Math.min(24, barStep - 4);
+                const barBaseline = barChartH - barPadY;
+                const peakIdx = searchesPerDay.reduce((best, d, i, arr) => d.count > arr[best].count ? i : best, 0);
+            %>
+            <div class="glass-card activity-chart-card">
+                <h3>Searches Per Day (last 14 days)</h3>
+                <% if (!stats.total_searches) { %>
+                    <p class="muted">No searches yet.</p>
+                <% } else { %>
+                    <svg viewBox="0 0 <%= barChartW %> <%= barChartH %>" class="activity-svg" role="img" aria-label="Searches per day over the last 14 days, peak <%= maxCount %>">
+                        <line x1="<%= barPadX %>" y1="<%= barBaseline %>" x2="<%= barChartW - barPadX %>" y2="<%= barBaseline %>" class="chart-baseline" />
+                        <% searchesPerDay.forEach((d, i) => { %>
+                            <% const x = barPadX + i * barStep + (barStep - barWidth) / 2; %>
+                            <% const barH = (d.count / maxCount) * (barChartH - barPadY * 2); %>
+                            <% const yTop = barBaseline - barH; %>
+                            <path d="<%= roundedTopBarPath(x, d.count === 0 ? barBaseline : yTop, barBaseline, barWidth, 4) %>" class="chart-bar">
+                                <title><%= new Date(d.date).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }) %>: <%= d.count %> search<%= d.count === 1 ? '' : 'es' %></title>
+                            </path>
+                            <% if (i === peakIdx && d.count > 0) { %>
+                                <text x="<%= x + barWidth / 2 %>" y="<%= (yTop - 6).toFixed(1) %>" text-anchor="middle" class="chart-value-label"><%= d.count %></text>
+                            <% } %>
+                            <% if (i % 2 === 0) { %>
+                                <text x="<%= x + barWidth / 2 %>" y="<%= barChartH - 6 %>" text-anchor="middle" class="chart-axis-label"><%= new Date(d.date).toLocaleDateString('en', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }) %></text>
+                            <% } %>
+                        <% }) %>
+                    </svg>
+                <% } %>
+            </div>
+
+            <div class="admin-grid">
+                <div class="glass-card">
+                    <h3>Most Searched Cities</h3>
+                    <% if (!topCities.length) { %>
+                        <p class="muted">No searches yet.</p>
+                    <% } else { %>
+                        <ul class="bar-list">
+                            <% const maxSearches = topCities[0].searches; %>
+                            <% topCities.forEach(c => { %>
+                                <li>
+                                    <span class="bar-label"><%= c.city %></span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: <%= Math.round((c.searches / maxSearches) * 100) %>%"></span></span>
+                                    <span class="bar-value"><%= c.searches %></span>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    <% } %>
+                </div>
+
+                <div class="glass-card">
+                    <h3>Recent Activity</h3>
+                    <% if (!recentActivity.length) { %>
+                        <p class="muted">No activity yet.</p>
+                    <% } else { %>
+                        <ul class="activity-list">
+                            <% recentActivity.forEach(a => { %>
+                                <li>
+                                    <strong><%= a.user_name %></strong> searched <strong><%= a.city %></strong>
+                                    <span class="muted"><%= new Date(a.searched_at).toLocaleString() %></span>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    <% } %>
+                </div>
+            </div>
+
+            <div class="glass-card padded-card">
+                <h3>Users</h3>
+                <table class="user-table">
+                    <thead>
+                        <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(u => { %>
+                            <tr>
+                                <td><%= u.name %></td>
+                                <td><%= u.email %></td>
+                                <td><span class="role-badge role-<%= u.role %>"><%= u.role %></span></td>
+                                <td><%= new Date(u.created_at).toLocaleDateString() %></td>
+                                <td class="actions-cell">
+                                    <% if (u.id !== user.id) { %>
+                                        <form action="/admin/users/<%= u.id %>/role" method="POST">
+                                            <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'user' : 'admin' %>">
+                                            <button type="submit" class="btn-secondary btn-small">
+                                                <%= u.role === 'admin' ? 'Demote' : 'Promote' %>
+                                            </button>
+                                        </form>
+                                        <form action="/admin/users/<%= u.id %>/delete" method="POST" onsubmit="return confirm('Delete this user and their history?');">
+                                            <button type="submit" class="btn-danger btn-small">Delete</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span class="muted">(you)</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+</body>
+</html>
