@@ -21,6 +21,9 @@ async function loadDashboardExtras(userId) {
 }
 
 router.get("/dashboard", requireAuth, async (req, res) => {
+    if (req.session.user.role === "admin") {
+        return res.redirect("/admin");
+    }
     const { history, favoritesWeather } = await loadDashboardExtras(req.session.user.id);
     res.render("dashboard", { weatherInfo: null, error: null, history, favoritesWeather, favoriteId: null });
 });
