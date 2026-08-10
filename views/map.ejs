@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Map · WeatherView' }) %>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'map' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Map</h1>
+
+            <% if (!pins.length) { %>
+                <div class="empty-state glass-card">
+                    <p>Add a few favorite cities from the dashboard to see them here.</p>
+                </div>
+            <% } else { %>
+                <div id="map" class="map-container glass-card"></div>
+                <script type="application/json" id="map-data"><%- JSON.stringify(pins.map(p => ({
+                    city: p.city,
+                    lat: p.weather.lat,
+                    lon: p.weather.lon,
+                    temp: p.weather.temp,
+                    description: p.weather.description,
+                }))).replace(/</g, '\\u003c') %></script>
+            <% } %>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/vendor/leaflet/leaflet.js"></script>
+    <script src="/js/map.js"></script>
+</body>
+</html>
