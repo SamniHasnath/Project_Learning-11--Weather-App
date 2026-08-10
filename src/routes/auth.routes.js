@@ -29,7 +29,7 @@ router.post("/login", requireGuest, authLimiter, loginValidators, async (req, re
     req.session.regenerate((err) => {
         if (err) throw err;
         req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
-        res.redirect("/dashboard");
+        res.redirect(user.role === "admin" ? "/admin" : "/dashboard");
     });
 });
 
