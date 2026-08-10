@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: title + ' · WeatherView' }) %>
+</head>
+<body class="auth-body">
+    <div class="auth-card error-page">
+        <div class="brand">🌦️ <span>WeatherView</span></div>
+        <h1><%= title %></h1>
+        <p class="auth-subtitle"><%= message %></p>
+        <a href="<%= user ? '/dashboard' : '/login' %>" class="btn-primary">Go back</a>
+    </div>
+</body>
+</html>
