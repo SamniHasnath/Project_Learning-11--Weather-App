@@ -1,0 +1,40 @@
+-- Run this once against your database:
+--   docker compose up -d
+--   docker exec -i weather-app-db psql -U weather_app -d weather_app < src/db/schema.sql
+
+CREATE TABLE IF NOT EXISTS users (
+    id            SERIAL PRIMARY KEY,
+    name          TEXT NOT NULL,
+    email         TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS search_history (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    city        TEXT NOT NULL,
+    country     TEXT,
+    temp        INTEGER,
+    icon        TEXT,
+    searched_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_search_history_user_id ON search_history(user_id);
+CREATE INDEX IF NOT EXISTS idx_search_history_city ON search_history(city);
+
+CREATE TABLE IF NOT EXISTS favorite_cities (
+    id         SERIAL PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    city       TEXT NOT NULL,
+    country    TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (user_id, city)
+);
+
+CREATE INDEX IF NOT EXISTS idx_favorite_cities_user_id ON favorite_cities(user_id);
+
+-- The "session" table is created automatically by connect-pg-simple on
+-- first run (createTableIfMissing: true in src/app.js), so it isn't defined
+-- here.
