@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: weather-app-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: weather_app
+      POSTGRES_PASSWORD: weather_app_dev_password
+      POSTGRES_DB: weather_app
+    ports:
+      # Host port 5433, not 5432 - a native Postgres service may already be
+      # using 5432 on this machine.
+      - "5433:5432"
+    volumes:
+      - weather-app-db-data:/var/lib/postgresql/data
+
+volumes:
+  weather-app-db-data:
