@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Help · WeatherView' }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'help' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Help</h1>
+
+            <div class="glass-card padded-card help-card">
+                <h3>🔎 Searching</h3>
+                <p>Type a city into the search bar, or tap the 📍 button to use your current location. Every search is saved to your history and feeds your personal analytics.</p>
+            </div>
+
+            <div class="glass-card padded-card help-card">
+                <h3>⭐ Favorites</h3>
+                <p>Tap the star on a city's weather card to pin it. Pinned cities show live conditions in "My Cities" on the dashboard and appear as pins on the Map page.</p>
+            </div>
+
+            <div class="glass-card padded-card help-card">
+                <h3>🕒 History</h3>
+                <p>Your last several unique city searches appear under "Recent Searches" on the dashboard - click one to search it again, or clear your history entirely.</p>
+            </div>
+
+            <div class="glass-card padded-card help-card">
+                <h3>📈 Analytics</h3>
+                <p>Your personal Analytics page shows how many searches you've made, your most-searched cities, and a 14-day search activity chart.</p>
+            </div>
+
+            <div class="glass-card padded-card help-card">
+                <h3>°C / °F and Dark Mode</h3>
+                <p>Both toggles live in the top bar and sidebar. Your choice is remembered on this device for next time.</p>
+            </div>
+
+            <% if (user.role === 'admin') { %>
+                <div class="glass-card padded-card help-card">
+                    <h3>🛡️ Admin Panel</h3>
+                    <p>Manage user accounts (promote, demote, delete) and view site-wide search analytics from the Admin Panel.</p>
+                </div>
+            <% } %>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+</body>
+</html>
