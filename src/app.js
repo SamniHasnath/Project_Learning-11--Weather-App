@@ -93,7 +93,7 @@ app.get("/", (req, res) => {
 
 app.use(authRoutes);
 app.use(weatherRoutes);
-app.use(adminRoutes);
+app.use("/admin", adminRoutes);
 app.use(settingsRoutes);
 app.use(pagesRoutes);
 
