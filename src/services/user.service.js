@@ -5,7 +5,7 @@ const SALT_ROUNDS = 12;
 
 async function findByEmail(email) {
     const { rows } = await pool.query(
-        "SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = $1",
+        "SELECT id, name, email, password_hash, role, status, created_at FROM users WHERE email = $1",
         [email.toLowerCase()]
     );
     return rows[0] || null;
@@ -44,9 +44,16 @@ async function verifyPassword(user, password) {
     return bcrypt.compare(password, user.password_hash);
 }
 
-async function listAll() {
+// q/status are optional filters for the admin Users page; called with no
+// args elsewhere (e.g. the admin dashboard) to list everyone.
+async function listAll({ q = "", status = "all" } = {}) {
     const { rows } = await pool.query(
-        "SELECT id, name, email, role, created_at FROM users ORDER BY created_at DESC"
+        `SELECT id, name, email, role, status, created_at
+         FROM users
+         WHERE (name ILIKE $1 OR email ILIKE $1)
+           AND ($2 = 'all' OR status = $2)
+         ORDER BY created_at DESC`,
+        [`%${q}%`, status]
     );
     return rows;
 }
@@ -59,8 +66,55 @@ async function updateRole(id, role) {
     return rows[0] || null;
 }
 
+async function updateStatus(id, status) {
+    const { rows } = await pool.query(
+        "UPDATE users SET status = $1 WHERE id = $2 RETURNING id, name, email, role, status",
+        [status, id]
+    );
+    return rows[0] || null;
+}
+
 async function deleteUser(id) {
     await pool.query("DELETE FROM users WHERE id = $1", [id]);
+}
+
+async function counts() {
+    const { rows } = await pool.query(
+        `SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status = 'active')::int AS active
+         FROM users`
+    );
+    return rows[0];
+}
+
+async function roleCounts() {
+    const { rows } = await pool.query(
+        `SELECT COUNT(*) FILTER (WHERE role = 'admin')::int AS admin,
+                COUNT(*) FILTER (WHERE role = 'user')::int AS user
+         FROM users`
+    );
+    return rows[0];
+}
+
+// New signups per month, zero-filled - not cumulative total user count.
+async function growthByMonth(months = 6) {
+    const { rows } = await pool.query(
+        `SELECT date_trunc('month', created_at)::date AS month, COUNT(*)::int AS count
+         FROM users
+         WHERE created_at >= now() - ($1::int * interval '1 month')
+         GROUP BY month
+         ORDER BY month`,
+        [months]
+    );
+    const byMonth = new Map(rows.map((r) => [r.month.toISOString().slice(0, 7), r.count]));
+    const series = [];
+    for (let i = months - 1; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(1);
+        d.setMonth(d.getMonth() - i);
+        const key = d.toISOString().slice(0, 7);
+        series.push({ month: key, count: byMonth.get(key) || 0 });
+    }
+    return series;
 }
 
 async function updateName(id, name) {
@@ -84,7 +138,11 @@ module.exports = {
     verifyPassword,
     listAll,
     updateRole,
+    updateStatus,
     deleteUser,
     updateName,
     updatePassword,
+    counts,
+    roleCounts,
+    growthByMonth,
 };
