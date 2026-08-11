@@ -17,7 +17,7 @@
                 <form action="/weather/coords" method="POST" id="geo-form" class="geo-form">
                     <input type="hidden" name="lat" id="geo-lat">
                     <input type="hidden" name="lon" id="geo-lon">
-                    <button type="button" id="geo-btn" title="Use my location" class="btn-secondary">📍</button>
+                    <button type="button" id="geo-btn" title="Use my location" class="btn-secondary" data-auto-geo="<%= autoGeo ? 'true' : 'false' %>">📍</button>
                     <span id="geo-status" class="geo-status" role="status"></span>
                 </form>
                 <button type="button" id="unit-toggle" class="btn-secondary btn-small" aria-pressed="false" title="Toggle °C/°F">°C</button>
