@@ -1,33 +1,37 @@
 <aside class="sidebar">
-    <div class="brand">🌦️ <span>WeatherView</span></div>
+    <div class="brand">🌦️ <span><%= typeof siteName !== "undefined" ? siteName : "WeatherView" %></span></div>
 
     <nav class="nav-links">
         <% if (user.role === 'admin') { %>
+            <div class="nav-label">Admin</div>
             <a href="/admin" class="<%= active === 'admin' ? 'active' : '' %>"><span class="nav-icon">🛡️</span> Admin Panel</a>
+
+            <div class="nav-label">System</div>
             <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Settings</a>
             <a href="/help" class="<%= active === 'help' ? 'active' : '' %>"><span class="nav-icon">❓</span> Help</a>
         <% } else { %>
+            <div class="nav-label">Main</div>
             <a href="/dashboard" class="<%= active === 'dashboard' ? 'active' : '' %>"><span class="nav-icon">🏠</span> Overview</a>
             <a href="/dashboard"><span class="nav-icon">🌤️</span> Weather</a>
             <a href="/dashboard#forecast"><span class="nav-icon">📅</span> Forecast</a>
             <a href="/dashboard#favorites"><span class="nav-icon">⭐</span> Favorites</a>
             <a href="/dashboard#history"><span class="nav-icon">🕒</span> History</a>
             <a href="/map" class="<%= active === 'map' ? 'active' : '' %>"><span class="nav-icon">🗺️</span> Map</a>
+
+            <div class="nav-label">Insights</div>
             <a href="/analytics" class="<%= active === 'analytics' ? 'active' : '' %>"><span class="nav-icon">📈</span> Analytics</a>
+
+            <div class="nav-label">System</div>
             <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">⚙️</span> Settings</a>
             <a href="/help" class="<%= active === 'help' ? 'active' : '' %>"><span class="nav-icon">❓</span> Help</a>
         <% } %>
+
+        <div class="nav-label">Account</div>
+        <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">👤</span> Profile</a>
+        <form action="/logout" method="POST">
+            <button type="submit" class="nav-link-btn"><span class="nav-icon">🚪</span> Log out</button>
+        </form>
     </nav>
 
     <button id="theme-toggle" class="btn-secondary" type="button">🌙 Mode</button>
-
-    <a href="/settings" class="user-card user-card-link">
-        <div class="user-name"><%= user.name %></div>
-        <div class="user-email"><%= user.email %></div>
-        <span class="role-badge role-<%= user.role %>"><%= user.role %></span>
-    </a>
-
-    <form action="/logout" method="POST">
-        <button type="submit" class="btn-logout">Log out</button>
-    </form>
 </aside>
