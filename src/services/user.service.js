@@ -117,6 +117,39 @@ async function growthByMonth(months = 6) {
     return series;
 }
 
+async function getPreferences(id) {
+    const { rows } = await pool.query(
+        `SELECT default_city, use_geo_on_open, save_history, notify_alerts, notify_daily, notify_severe
+         FROM users WHERE id = $1`,
+        [id]
+    );
+    return rows[0] || null;
+}
+
+async function updatePreferences(id, prefs) {
+    const { rows } = await pool.query(
+        `UPDATE users SET
+            default_city = $1,
+            use_geo_on_open = $2,
+            save_history = $3,
+            notify_alerts = $4,
+            notify_daily = $5,
+            notify_severe = $6
+         WHERE id = $7
+         RETURNING default_city, use_geo_on_open, save_history, notify_alerts, notify_daily, notify_severe`,
+        [
+            prefs.defaultCity || null,
+            prefs.useGeoOnOpen,
+            prefs.saveHistory,
+            prefs.notifyAlerts,
+            prefs.notifyDaily,
+            prefs.notifySevere,
+            id,
+        ]
+    );
+    return rows[0];
+}
+
 async function updateName(id, name) {
     const { rows } = await pool.query(
         "UPDATE users SET name = $1 WHERE id = $2 RETURNING id, name, email, role",
@@ -145,4 +178,6 @@ module.exports = {
     counts,
     roleCounts,
     growthByMonth,
+    getPreferences,
+    updatePreferences,
 };
