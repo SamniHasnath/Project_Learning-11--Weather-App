@@ -21,16 +21,28 @@ function applyUnit(unit) {
         toggle.textContent = unit === FAHRENHEIT ? "°F" : "°C";
         toggle.setAttribute("aria-pressed", String(unit === FAHRENHEIT));
     }
+
+    document.querySelectorAll("[data-unit-set]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.unitSet === unit);
+    });
 }
 
 let currentUnit = localStorage.getItem("unit") || CELSIUS;
 applyUnit(currentUnit);
 
+function setUnit(unit) {
+    currentUnit = unit;
+    localStorage.setItem("unit", currentUnit);
+    applyUnit(currentUnit);
+}
+
 const unitToggle = document.getElementById("unit-toggle");
 if (unitToggle) {
     unitToggle.addEventListener("click", () => {
-        currentUnit = currentUnit === CELSIUS ? FAHRENHEIT : CELSIUS;
-        localStorage.setItem("unit", currentUnit);
-        applyUnit(currentUnit);
+        setUnit(currentUnit === CELSIUS ? FAHRENHEIT : CELSIUS);
     });
 }
+
+document.querySelectorAll("[data-unit-set]").forEach((btn) => {
+    btn.addEventListener("click", () => setUnit(btn.dataset.unitSet));
+});
