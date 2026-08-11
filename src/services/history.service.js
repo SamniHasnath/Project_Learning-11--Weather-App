@@ -84,6 +84,19 @@ async function searchesPerDay(days = 14, userId = null) {
     return series;
 }
 
+async function topUsers(limit = 6) {
+    const { rows } = await pool.query(
+        `SELECT u.id, u.name, u.email, COUNT(sh.id)::int AS searches
+         FROM search_history sh
+         JOIN users u ON u.id = sh.user_id
+         GROUP BY u.id, u.name, u.email
+         ORDER BY searches DESC
+         LIMIT $1`,
+        [limit]
+    );
+    return rows;
+}
+
 async function recentActivity(limit = 20) {
     const { rows } = await pool.query(
         `SELECT sh.city, sh.country, sh.searched_at, u.name AS user_name, u.email AS user_email
@@ -101,6 +114,7 @@ module.exports = {
     recentForUser,
     clearForUser,
     topCities,
+    topUsers,
     stats,
     statsForUser,
     searchesPerDay,
