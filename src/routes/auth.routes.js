@@ -8,7 +8,8 @@ const { authLimiter } = require("../middleware/rateLimit");
 const { registerValidators, loginValidators, firstErrorMessage } = require("../middleware/validators");
 
 router.get("/login", requireGuest, (req, res) => {
-    res.render("auth/login", { error: null });
+    const notice = req.query.deleted === "1" ? "Your account has been deleted." : null;
+    res.render("auth/login", { error: null, notice });
 });
 
 router.post("/login", requireGuest, authLimiter, loginValidators, async (req, res) => {
@@ -35,7 +36,7 @@ router.post("/login", requireGuest, authLimiter, loginValidators, async (req, re
 
     req.session.regenerate((err) => {
         if (err) throw err;
-        req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+        req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.created_at };
         activityLogService.record(user.id, "Logged in").catch(() => {});
         res.redirect(user.role === "admin" ? "/admin" : "/dashboard");
     });
@@ -61,7 +62,7 @@ router.post("/register", requireGuest, authLimiter, registerValidators, async (r
 
     req.session.regenerate((err) => {
         if (err) throw err;
-        req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+        req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role, createdAt: user.created_at };
         activityLogService.record(user.id, "Registered").catch(() => {});
         res.redirect("/dashboard");
     });
