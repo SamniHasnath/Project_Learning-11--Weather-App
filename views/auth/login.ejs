@@ -9,6 +9,7 @@
         <h1>Welcome back</h1>
         <p class="auth-subtitle">Log in to see your weather dashboard.</p>
 
+        <% if (notice) { %> <div class="notice-box"><%= notice %></div> <% } %>
         <% if (error) { %> <div class="error-box"><%= error %></div> <% } %>
 
         <form action="/login" method="POST" class="auth-form">
