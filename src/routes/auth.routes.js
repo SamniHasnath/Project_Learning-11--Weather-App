@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const userService = require("../services/user.service");
+const activityLogService = require("../services/activityLog.service");
 const { requireGuest } = require("../middleware/auth");
 const { authLimiter } = require("../middleware/rateLimit");
 const { registerValidators, loginValidators, firstErrorMessage } = require("../middleware/validators");
@@ -26,9 +27,16 @@ router.post("/login", requireGuest, authLimiter, loginValidators, async (req, re
         return res.status(401).render("auth/login", { error: "Invalid email or password." });
     }
 
+    if (user.status === "disabled") {
+        // Same generic message as a wrong password, for the same
+        // anti-enumeration reasoning - don't reveal *why* it failed.
+        return res.status(401).render("auth/login", { error: "Invalid email or password." });
+    }
+
     req.session.regenerate((err) => {
         if (err) throw err;
         req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+        activityLogService.record(user.id, "Logged in").catch(() => {});
         res.redirect(user.role === "admin" ? "/admin" : "/dashboard");
     });
 });
@@ -54,6 +62,7 @@ router.post("/register", requireGuest, authLimiter, registerValidators, async (r
     req.session.regenerate((err) => {
         if (err) throw err;
         req.session.user = { id: user.id, name: user.name, email: user.email, role: user.role };
+        activityLogService.record(user.id, "Registered").catch(() => {});
         res.redirect("/dashboard");
     });
 });
