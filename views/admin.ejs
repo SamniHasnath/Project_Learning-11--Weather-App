@@ -123,7 +123,7 @@
                                                 <%= u.role === 'admin' ? 'Demote' : 'Promote' %>
                                             </button>
                                         </form>
-                                        <form action="/admin/users/<%= u.id %>/delete" method="POST" onsubmit="return confirm('Delete this user and their history?');">
+                                        <form action="/admin/users/<%= u.id %>/delete" method="POST" data-confirm="Delete this user and their history?">
                                             <button type="submit" class="btn-danger btn-small">Delete</button>
                                         </form>
                                     <% } else { %>
@@ -139,5 +139,6 @@
     </div>
 
     <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
 </body>
 </html>
