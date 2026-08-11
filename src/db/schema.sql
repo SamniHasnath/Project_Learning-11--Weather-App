@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
     created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE users ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled'));
+
 CREATE TABLE IF NOT EXISTS search_history (
     id          SERIAL PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -38,3 +40,30 @@ CREATE INDEX IF NOT EXISTS idx_favorite_cities_user_id ON favorite_cities(user_i
 -- The "session" table is created automatically by connect-pg-simple on
 -- first run (createTableIfMissing: true in src/app.js), so it isn't defined
 -- here.
+
+CREATE TABLE IF NOT EXISTS activity_log (
+    id         SERIAL PRIMARY KEY,
+    user_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    action     TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_activity_log_created_at ON activity_log(created_at);
+
+CREATE TABLE IF NOT EXISTS api_requests (
+    id          SERIAL PRIMARY KEY,
+    endpoint    TEXT NOT NULL,
+    success     BOOLEAN NOT NULL,
+    duration_ms INTEGER NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_requests_created_at ON api_requests(created_at);
+
+CREATE TABLE IF NOT EXISTS site_settings (
+    id               SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    site_name        TEXT NOT NULL DEFAULT 'WeatherView',
+    maintenance_mode BOOLEAN NOT NULL DEFAULT false
+);
+
+INSERT INTO site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
