@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Profile · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'profile' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Profile</h1>
+
+            <% if (notice) { %> <div class="notice-box"><%= notice %></div> <% } %>
+            <% if (error) { %> <div class="error-box"><%= error %></div> <% } %>
+
+            <div class="glass-card padded-card profile-header">
+                <div class="profile-avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+                <div class="profile-info">
+                    <h2><%= user.name %></h2>
+                    <p class="muted"><%= user.email %></p>
+                    <span class="role-badge role-<%= user.role %>"><%= user.role %></span>
+                </div>
+                <a href="#edit-profile" class="btn-secondary btn-small">✏️ Edit profile</a>
+            </div>
+
+            <div class="glass-card padded-card">
+                <h3>Information</h3>
+                <div class="metrics-grid">
+                    <div class="metric"><span>👤 Name</span><strong><%= user.name %></strong></div>
+                    <div class="metric"><span>📧 Email</span><strong><%= user.email %></strong></div>
+                    <div class="metric"><span>🛡️ Role</span><strong><%= user.role %></strong></div>
+                    <div class="metric">
+                        <span>📅 Member since</span>
+                        <strong><%= user.createdAt ? new Date(user.createdAt).toLocaleDateString('en', { month: 'long', year: 'numeric' }) : '—' %></strong>
+                    </div>
+                </div>
+            </div>
+
+            <div id="edit-profile" class="glass-card padded-card settings-card">
+                <h3>Edit Profile</h3>
+                <form action="/profile/name" method="POST" class="auth-form">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" value="<%= user.name %>" required>
+
+                    <label for="email">Email</label>
+                    <input type="email" id="email" value="<%= user.email %>" disabled>
+                    <span class="field-hint">Email can't be changed here.</span>
+
+                    <button type="submit" class="btn-primary">Save Profile</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+</body>
+</html>
