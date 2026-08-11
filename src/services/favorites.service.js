@@ -31,4 +31,8 @@ async function remove(userId, id) {
     await pool.query("DELETE FROM favorite_cities WHERE id = $1 AND user_id = $2", [id, userId]);
 }
 
-module.exports = { listForUser, findFavorite, add, remove };
+async function clearForUser(userId) {
+    await pool.query("DELETE FROM favorite_cities WHERE user_id = $1", [userId]);
+}
+
+module.exports = { listForUser, findFavorite, add, remove, clearForUser };
