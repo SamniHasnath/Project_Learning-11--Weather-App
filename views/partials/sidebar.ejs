@@ -27,7 +27,7 @@
         <% } %>
 
         <div class="nav-label">Account</div>
-        <a href="/settings" class="<%= active === 'settings' ? 'active' : '' %>"><span class="nav-icon">👤</span> Profile</a>
+        <a href="/profile" class="<%= active === 'profile' ? 'active' : '' %>"><span class="nav-icon">👤</span> Profile</a>
         <form action="/logout" method="POST">
             <button type="submit" class="nav-link-btn"><span class="nav-icon">🚪</span> Log out</button>
         </form>
