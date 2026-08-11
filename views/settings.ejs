@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <%- include('partials/head', { title: 'Settings · WeatherView' }) %>
+    <%- include('partials/head', { title: 'Settings · ' + siteName }) %>
 </head>
 <body class="dash-body">
 
@@ -14,17 +14,85 @@
             <% if (notice) { %> <div class="notice-box"><%= notice %></div> <% } %>
             <% if (error) { %> <div class="error-box"><%= error %></div> <% } %>
 
-            <div class="glass-card padded-card settings-card">
-                <h3>Profile</h3>
-                <form action="/settings/profile" method="POST" class="auth-form">
-                    <label for="name">Name</label>
-                    <input type="text" id="name" name="name" value="<%= user.name %>" required>
+            <div class="glass-card padded-card">
+                <h3>Appearance</h3>
+                <div class="pill-group" id="theme-pills">
+                    <button type="button" class="pill-option" data-theme-set="dark">Dark</button>
+                    <button type="button" class="pill-option" data-theme-set="light">Light</button>
+                </div>
+            </div>
 
-                    <label for="email">Email</label>
-                    <input type="email" id="email" value="<%= user.email %>" disabled>
-                    <span class="field-hint">Email can't be changed here.</span>
+            <div class="glass-card padded-card">
+                <h3>Temperature</h3>
+                <div class="pill-group" id="unit-pills">
+                    <button type="button" class="pill-option" data-unit-set="c">Celsius</button>
+                    <button type="button" class="pill-option" data-unit-set="f">Fahrenheit</button>
+                </div>
+            </div>
 
-                    <button type="submit" class="btn-primary">Save Profile</button>
+            <form action="/settings/preferences" method="POST" class="auth-form">
+                <div class="glass-card padded-card">
+                    <h3>Location</h3>
+                    <label for="defaultCity">Default city</label>
+                    <input type="text" id="defaultCity" name="defaultCity" value="<%= prefs.default_city || '' %>" placeholder="e.g. Colombo">
+                    <span class="field-hint">Loaded automatically when you open the dashboard.</span>
+
+                    <div class="toggle-row">
+                        <span>Use current location on open</span>
+                        <label class="switch">
+                            <input type="checkbox" name="useGeoOnOpen" <%= prefs.use_geo_on_open ? 'checked' : '' %>>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <span class="field-hint">Takes priority over the default city above when both are set.</span>
+                </div>
+
+                <div class="glass-card padded-card">
+                    <h3>Notifications</h3>
+                    <span class="field-hint">Saved as preferences - this app doesn't send emails or push notifications yet, so these don't trigger anything today.</span>
+
+                    <div class="toggle-row">
+                        <span>Weather alerts</span>
+                        <label class="switch">
+                            <input type="checkbox" name="notifyAlerts" <%= prefs.notify_alerts ? 'checked' : '' %>>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Daily forecast</span>
+                        <label class="switch">
+                            <input type="checkbox" name="notifyDaily" <%= prefs.notify_daily ? 'checked' : '' %>>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-row">
+                        <span>Severe weather alerts</span>
+                        <label class="switch">
+                            <input type="checkbox" name="notifySevere" <%= prefs.notify_severe ? 'checked' : '' %>>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="glass-card padded-card">
+                    <h3>Privacy</h3>
+                    <div class="toggle-row">
+                        <span>Save search history</span>
+                        <label class="switch">
+                            <input type="checkbox" name="saveHistory" <%= prefs.save_history ? 'checked' : '' %>>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Save changes</button>
+            </form>
+
+            <div class="glass-card padded-card">
+                <h3>Privacy: your data</h3>
+                <p class="field-hint">Permanently deletes your search history and favorite cities. Your account itself is unaffected.</p>
+                <form action="/settings/clear-data" method="POST" data-confirm="Delete all your search history and favorite cities? This can't be undone.">
+                    <button type="submit" class="btn-danger btn-small">🗑️ Clear all personal data</button>
                 </form>
             </div>
 
@@ -44,9 +112,22 @@
                     <button type="submit" class="btn-primary">Update Password</button>
                 </form>
             </div>
+
+            <div class="glass-card padded-card settings-card">
+                <h3>Delete Account</h3>
+                <p class="field-hint">Permanently deletes your account and all of its data. This can't be undone.</p>
+                <form action="/settings/delete-account" method="POST" class="auth-form" data-confirm="Permanently delete your account? This can't be undone.">
+                    <label for="deletePassword">Current Password</label>
+                    <input type="password" id="deletePassword" name="currentPassword" required>
+
+                    <button type="submit" class="btn-danger">Delete Account</button>
+                </form>
+            </div>
         </main>
     </div>
 
     <script src="/js/theme.js"></script>
+    <script src="/js/units.js"></script>
+    <script src="/js/confirm-actions.js"></script>
 </body>
 </html>
