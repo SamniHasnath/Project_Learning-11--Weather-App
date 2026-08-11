@@ -13,6 +13,15 @@ CREATE TABLE IF NOT EXISTS users (
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'disabled'));
 
+-- Account-level preferences (theme/temperature-unit stay client-side in
+-- localStorage, same as everywhere else in the app, so they're not here).
+ALTER TABLE users ADD COLUMN IF NOT EXISTS default_city TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS use_geo_on_open BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS save_history BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_alerts BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_daily BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS notify_severe BOOLEAN NOT NULL DEFAULT true;
+
 CREATE TABLE IF NOT EXISTS search_history (
     id          SERIAL PRIMARY KEY,
     user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
