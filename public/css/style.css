@@ -77,7 +77,7 @@ body.weather-mist, body.weather-haze, body.weather-fog { background-image: radia
 
 .nav-links { display: flex; flex-direction: column; gap: 4px; }
 
-.nav-links a {
+.nav-links a, .nav-links .nav-link-btn {
     color: var(--text-body);
     padding: 10px 14px;
     border-radius: var(--radius-md);
@@ -85,23 +85,30 @@ body.weather-mist, body.weather-haze, body.weather-fog { background-image: radia
     transition: var(--transition);
 }
 
-.nav-links a:hover { background: var(--card-bg-soft); color: var(--text-main); }
+.nav-links a:hover, .nav-links .nav-link-btn:hover { background: var(--card-bg-soft); color: var(--text-main); }
 .nav-links a.active { background: var(--accent-gradient); color: white; }
 .nav-icon { display: inline-block; width: 1.4em; }
 
-.user-card {
-    display: block;
-    margin-top: auto;
-    padding: 1rem;
-    background: var(--card-bg-soft);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    transition: var(--transition);
+.nav-link-btn {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    background: transparent;
+    border: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
 }
-.user-card-link:hover { border-color: var(--accent-blue); }
 
-.user-name { font-weight: 700; color: var(--text-main); }
-.user-email { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; word-break: break-all; }
+.nav-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 14px 14px 2px;
+}
+.nav-label:first-child { padding-top: 2px; }
 
 .role-badge {
     display: inline-block;
