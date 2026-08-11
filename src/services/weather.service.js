@@ -1,5 +1,6 @@
 const axios = require("axios");
 const NodeCache = require("node-cache");
+const apiLogService = require("./apiLog.service");
 
 const API_KEY = process.env.OPENWEATHER_API_KEY;
 const BASE_URL = "https://api.openweathermap.org/data/2.5";
@@ -51,6 +52,21 @@ function shapeWeather(current, forecast, airPollution) {
     };
 }
 
+// Logs every real outbound OpenWeatherMap call (never cache hits) for the
+// admin API Monitoring page. Logging failures never break a weather
+// request - they're swallowed with .catch(() => {}).
+async function trackedGet(endpoint, url, params) {
+    const start = Date.now();
+    try {
+        const response = await axios.get(url, { params });
+        apiLogService.record({ endpoint, success: true, durationMs: Date.now() - start }).catch(() => {});
+        return response;
+    } catch (err) {
+        apiLogService.record({ endpoint, success: false, durationMs: Date.now() - start }).catch(() => {});
+        throw err;
+    }
+}
+
 async function fetchBundle({ cacheKey, currentRequest }) {
     const cached = cache.get(cacheKey);
     if (cached) return cached;
@@ -59,8 +75,8 @@ async function fetchBundle({ cacheKey, currentRequest }) {
     const { lat, lon } = current.data.coord;
 
     const [forecast, airPollution] = await Promise.all([
-        axios.get(`${BASE_URL}/forecast`, { params: { lat, lon, appid: API_KEY, units: "metric" } }),
-        axios.get(`${BASE_URL}/air_pollution`, { params: { lat, lon, appid: API_KEY } }).catch(() => null),
+        trackedGet("/forecast", `${BASE_URL}/forecast`, { lat, lon, appid: API_KEY, units: "metric" }),
+        trackedGet("/air_pollution", `${BASE_URL}/air_pollution`, { lat, lon, appid: API_KEY }).catch(() => null),
     ]);
 
     const result = shapeWeather(current.data, forecast.data, airPollution?.data);
@@ -73,7 +89,7 @@ function getByCity(city) {
     return fetchBundle({
         cacheKey: `city:${normalized}`,
         currentRequest: () =>
-            axios.get(`${BASE_URL}/weather`, { params: { q: city, appid: API_KEY, units: "metric" } }),
+            trackedGet("/weather", `${BASE_URL}/weather`, { q: city, appid: API_KEY, units: "metric" }),
     });
 }
 
@@ -82,7 +98,7 @@ function getByCoords(lat, lon) {
     return fetchBundle({
         cacheKey: `coords:${normalized}`,
         currentRequest: () =>
-            axios.get(`${BASE_URL}/weather`, { params: { lat, lon, appid: API_KEY, units: "metric" } }),
+            trackedGet("/weather", `${BASE_URL}/weather`, { lat, lon, appid: API_KEY, units: "metric" }),
     });
 }
 
