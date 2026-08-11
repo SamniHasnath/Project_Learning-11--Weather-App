@@ -34,4 +34,11 @@ if (geoBtn) {
             { timeout: 10000 }
         );
     });
+
+    // "Use current location on open" preference (see /settings) - the
+    // server can't request geolocation itself, so it flags the button and
+    // this just clicks it for the user on page load.
+    if (geoBtn.dataset.autoGeo === "true") {
+        geoBtn.click();
+    }
 }
