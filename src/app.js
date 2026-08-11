@@ -6,6 +6,7 @@ const session = require("express-session");
 const pgSession = require("connect-pg-simple")(session);
 
 const pool = require("./config/db");
+const siteSettingsService = require("./services/siteSettings.service");
 const authRoutes = require("./routes/auth.routes");
 const weatherRoutes = require("./routes/weather.routes");
 const adminRoutes = require("./routes/admin.routes");
@@ -66,6 +67,23 @@ app.use(
 // threading it through each render() call.
 app.use((req, res, next) => {
     res.locals.user = req.session.user || null;
+    res.locals.viewAsUser = req.session.viewAsUser || false;
+    next();
+});
+
+app.use(async (req, res, next) => {
+    const settings = await siteSettingsService.get();
+    res.locals.siteName = settings.siteName;
+
+    const isAdmin = res.locals.user?.role === "admin";
+    const exemptPath = req.path === "/login" || req.path === "/logout";
+    if (settings.maintenanceMode && !isAdmin && !exemptPath) {
+        return res.status(503).render("error", {
+            title: "Under Maintenance",
+            message: `${settings.siteName} is currently undergoing maintenance. Please check back soon.`,
+            user: res.locals.user,
+        });
+    }
     next();
 });
 
