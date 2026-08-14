@@ -11,40 +11,81 @@
         <main class="content">
             <h1 class="page-title">Help</h1>
 
-            <div class="glass-card padded-card help-card">
-                <h3>🔎 Searching</h3>
-                <p>Type a city into the search bar, or tap the 📍 button to use your current location. Every search is saved to your history and feeds your personal analytics.</p>
-            </div>
+            <div class="glass-card padded-card faq-card">
+                <h3>Frequently asked questions</h3>
 
-            <div class="glass-card padded-card help-card">
-                <h3>⭐ Favorites</h3>
-                <p>Tap the star on a city's weather card to pin it. Pinned cities show live conditions in "My Cities" on the dashboard and appear as pins on the Map page.</p>
-            </div>
+                <div class="faq-list">
+                    <details class="faq-item" open>
+                        <summary>
+                            <span>How does weather data work?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>WeatherView pulls live-style current conditions and a modeled forecast to show current conditions, an hourly outlook and a 5-day forecast for any city you search.</p>
+                    </details>
 
-            <div class="glass-card padded-card help-card">
-                <h3>🕒 History</h3>
-                <p>Your last several unique city searches appear under "Recent Searches" on the dashboard - click one to search it again, or clear your history entirely.</p>
-            </div>
+                    <details class="faq-item">
+                        <summary>
+                            <span>How do I change Celsius to Fahrenheit?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>Use the °C / °F toggle in the top bar or sidebar. Your choice is remembered on this device for next time.</p>
+                    </details>
 
-            <div class="glass-card padded-card help-card">
-                <h3>📈 Analytics</h3>
-                <p>Your personal Analytics page shows how many searches you've made, your most-searched cities, and a 14-day search activity chart.</p>
-            </div>
+                    <details class="faq-item">
+                        <summary>
+                            <span>How do I add a favorite city?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>Tap the star on a city's weather card to pin it. Pinned cities show live conditions in "My Cities" on the dashboard and appear as pins on the Map page.</p>
+                    </details>
 
-            <div class="glass-card padded-card help-card">
-                <h3>°C / °F and Dark Mode</h3>
-                <p>Both toggles live in the top bar and sidebar. Your choice is remembered on this device for next time.</p>
-            </div>
+                    <details class="faq-item">
+                        <summary>
+                            <span>How do I use my current location?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>Tap the 📍 button next to the search bar to look up weather for wherever you are, without typing a city name.</p>
+                    </details>
 
-            <% if (user.role === 'admin') { %>
-                <div class="glass-card padded-card help-card">
-                    <h3>🛡️ Admin Panel</h3>
-                    <p>Manage user accounts (promote, demote, delete) and view site-wide search analytics from the Admin Panel.</p>
+                    <details class="faq-item">
+                        <summary>
+                            <span>How do I delete search history?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>Your last several unique city searches appear under "Recent Searches" on the dashboard. Click one to search it again, or clear your history entirely from there.</p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            <span>Why is my weather information different?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>Forecasts are generated from a model that updates regularly, so figures can shift slightly between searches as new data comes in - this is normal and not a bug.</p>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary>
+                            <span>What does the Analytics page show?</span>
+                            <span class="chevron">▾</span>
+                        </summary>
+                        <p>Your personal Analytics page shows how many searches you've made, your most-searched cities, and a 14-day search activity chart.</p>
+                    </details>
+
+                    <% if (user.role === 'admin') { %>
+                        <details class="faq-item">
+                            <summary>
+                                <span>What can I do from the Admin Panel?</span>
+                                <span class="chevron">▾</span>
+                            </summary>
+                            <p>Manage user accounts (promote, demote, delete) and view site-wide search analytics from the Admin Panel.</p>
+                        </details>
+                    <% } %>
                 </div>
-            <% } %>
+            </div>
         </main>
     </div>
 
     <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
 </body>
 </html>
