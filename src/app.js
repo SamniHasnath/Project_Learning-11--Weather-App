@@ -88,7 +88,10 @@ app.use(async (req, res, next) => {
 });
 
 app.get("/", (req, res) => {
-    res.redirect(req.session.user ? "/dashboard" : "/login");
+    if (req.session.user) {
+        return res.redirect("/dashboard");
+    }
+    res.render("landing");
 });
 
 app.use(authRoutes);
