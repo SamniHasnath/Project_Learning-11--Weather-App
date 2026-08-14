@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Site Settings · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin-settings' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Site Settings</h1>
+
+            <% if (notice) { %> <div class="notice-box"><%= notice %></div> <% } %>
+
+            <div class="glass-card padded-card settings-card">
+                <h3>Site</h3>
+                <form action="/admin/settings" method="POST" class="auth-form">
+                    <label for="siteName">Site name</label>
+                    <input type="text" id="siteName" name="siteName" value="<%= settings.siteName %>" required maxlength="60">
+                    <span class="field-hint">Shown in the browser tab and sidebar for everyone.</span>
+
+                    <button type="submit" class="btn-primary">Save</button>
+                </form>
+            </div>
+
+            <div class="glass-card padded-card settings-card">
+                <h3>Maintenance Mode</h3>
+                <p class="field-hint">
+                    <% if (settings.maintenanceMode) { %>
+                        Currently <strong>ON</strong> - non-admin visitors see a maintenance page instead of the app. Admins are unaffected.
+                    <% } else { %>
+                        Currently <strong>OFF</strong> - the app is available to everyone.
+                    <% } %>
+                </p>
+                <form action="/admin/settings/maintenance" method="POST" data-confirm="<%= settings.maintenanceMode ? 'Turn maintenance mode off?' : 'Turn maintenance mode on? Non-admin users will be locked out.' %>">
+                    <button type="submit" class="<%= settings.maintenanceMode ? 'btn-secondary' : 'btn-danger' %>">
+                        <%= settings.maintenanceMode ? 'Turn Off' : 'Turn On' %>
+                    </button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
