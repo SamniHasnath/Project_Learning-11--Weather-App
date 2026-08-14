@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: siteName }) %>
+</head>
+<body class="auth-body">
+    <div class="landing-card">
+        <div class="brand">🌦️ <span><%= siteName %></span></div>
+        <h1>Welcome</h1>
+        <p class="auth-subtitle">Choose how you'd like to sign in.</p>
+
+        <div class="portal-grid">
+            <a href="/login?portal=user" class="portal-card">
+                <span class="portal-icon">🌤️</span>
+                <span class="portal-title">User</span>
+                <span class="portal-desc">Search weather, save favorite cities, and track your forecast history.</span>
+            </a>
+            <a href="/login?portal=admin" class="portal-card">
+                <span class="portal-icon">🛡️</span>
+                <span class="portal-title">Admin</span>
+                <span class="portal-desc">Manage users, monitor site activity, and watch API usage.</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
