@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Analytics · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin-analytics' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Analytics</h1>
+
+            <%
+                // Line+area chart, same construction as the user dashboard's
+                // temperature trend (dashboard.ejs) - server-rendered, no library.
+                const counts = growth.map(g => g.count);
+                const chartW = 640, chartH = 160, padX = 24, padY = 28;
+                const maxC = Math.max(...counts, 1);
+                const stepX = (chartW - padX * 2) / (counts.length - 1 || 1);
+                const points = counts.map((c, i) => ({
+                    x: padX + i * stepX,
+                    y: chartH - padY - (c / maxC) * (chartH - padY * 2),
+                    c,
+                    month: growth[i].month,
+                }));
+                const linePath = points.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+                const areaPath = points.length
+                    ? linePath
+                        + ` L${points[points.length - 1].x.toFixed(1)},${(chartH - padY).toFixed(1)}`
+                        + ` L${points[0].x.toFixed(1)},${(chartH - padY).toFixed(1)} Z`
+                    : '';
+                const totalNew = counts.reduce((s, c) => s + c, 0);
+            %>
+            <div class="glass-card padded-card">
+                <h3>New Signups Per Month</h3>
+                <% if (!totalNew) { %>
+                    <p class="muted">No new signups in this window.</p>
+                <% } else { %>
+                    <svg viewBox="0 0 <%= chartW %> <%= chartH %>" class="trend-svg" role="img" aria-label="New signups per month, up to <%= maxC %>">
+                        <line x1="<%= padX %>" y1="<%= chartH - padY %>" x2="<%= chartW - padX %>" y2="<%= chartH - padY %>" class="chart-baseline" />
+                        <path d="<%= areaPath %>" class="chart-area" />
+                        <path d="<%= linePath %>" class="chart-line" />
+                        <% points.forEach(p => { %>
+                            <text x="<%= p.x.toFixed(1) %>" y="<%= chartH - 6 %>" text-anchor="middle" class="chart-axis-label">
+                                <%= new Date(p.month + '-02').toLocaleDateString('en', { month: 'short' }) %>
+                            </text>
+                            <circle cx="<%= p.x.toFixed(1) %>" cy="<%= p.y.toFixed(1) %>" r="4" class="chart-dot">
+                                <title><%= new Date(p.month + '-02').toLocaleDateString('en', { month: 'long', year: 'numeric' }) %>: <%= p.c %> new user<%= p.c === 1 ? '' : 's' %></title>
+                            </circle>
+                        <% }) %>
+                    </svg>
+                <% } %>
+            </div>
+
+            <%
+                // Two-slice donut via stroke-dasharray - the only genuinely new
+                // chart primitive this app needed (see dataviz skill notes).
+                // Colors reuse the existing role-badge / status conventions
+                // elsewhere in the app: admin=warning, user=accent-blue,
+                // active=success, disabled=danger.
+                function donutSlices(items, circumference) {
+                    const total = items.reduce((s, i) => s + i.value, 0) || 1;
+                    let offset = 0;
+                    return items.map((item) => {
+                        const length = (item.value / total) * circumference;
+                        const slice = { ...item, length, offset, pct: Math.round((item.value / total) * 100) };
+                        offset += length;
+                        return slice;
+                    });
+                }
+                const donutR = 60, donutCx = 80, donutCy = 80;
+                const circumference = 2 * Math.PI * donutR;
+                const roleItems = donutSlices([
+                    { label: 'User', value: roleSplit.user, color: 'var(--accent-blue)' },
+                    { label: 'Admin', value: roleSplit.admin, color: 'var(--warning)' },
+                ], circumference);
+                const statusItems = donutSlices([
+                    { label: 'Active', value: statusSplit.active, color: 'var(--success)' },
+                    { label: 'Disabled', value: statusSplit.total - statusSplit.active, color: 'var(--danger)' },
+                ], circumference);
+            %>
+            <div class="admin-grid">
+                <div class="glass-card padded-card">
+                    <h3>Role Distribution</h3>
+                    <div class="donut-row">
+                        <svg viewBox="0 0 160 160" class="donut-svg" role="img" aria-label="User role distribution">
+                            <g transform="rotate(-90 <%= donutCx %> <%= donutCy %>)">
+                                <% roleItems.forEach(s => { %>
+                                    <circle cx="<%= donutCx %>" cy="<%= donutCy %>" r="<%= donutR %>" fill="none" stroke="<%= s.color %>" stroke-width="20"
+                                        stroke-dasharray="<%= s.length.toFixed(2) %> <%= (circumference - s.length).toFixed(2) %>"
+                                        stroke-dashoffset="<%= (-s.offset).toFixed(2) %>">
+                                        <title><%= s.label %>: <%= s.value %> (<%= s.pct %>%)</title>
+                                    </circle>
+                                <% }) %>
+                            </g>
+                        </svg>
+                        <div class="donut-legend">
+                            <% roleItems.forEach(s => { %>
+                                <span class="legend-item"><span class="legend-swatch" style="background: <%= s.color %>"></span> <%= s.label %> — <%= s.value %> (<%= s.pct %>%)</span>
+                            <% }) %>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card padded-card">
+                    <h3>Account Status</h3>
+                    <div class="donut-row">
+                        <svg viewBox="0 0 160 160" class="donut-svg" role="img" aria-label="Account status distribution">
+                            <g transform="rotate(-90 <%= donutCx %> <%= donutCy %>)">
+                                <% statusItems.forEach(s => { %>
+                                    <circle cx="<%= donutCx %>" cy="<%= donutCy %>" r="<%= donutR %>" fill="none" stroke="<%= s.color %>" stroke-width="20"
+                                        stroke-dasharray="<%= s.length.toFixed(2) %> <%= (circumference - s.length).toFixed(2) %>"
+                                        stroke-dashoffset="<%= (-s.offset).toFixed(2) %>">
+                                        <title><%= s.label %>: <%= s.value %> (<%= s.pct %>%)</title>
+                                    </circle>
+                                <% }) %>
+                            </g>
+                        </svg>
+                        <div class="donut-legend">
+                            <% statusItems.forEach(s => { %>
+                                <span class="legend-item"><span class="legend-swatch" style="background: <%= s.color %>"></span> <%= s.label %> — <%= s.value %> (<%= s.pct %>%)</span>
+                            <% }) %>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
