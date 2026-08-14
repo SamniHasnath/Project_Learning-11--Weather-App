@@ -5,14 +5,17 @@
 </head>
 <body class="auth-body">
     <div class="auth-card">
-        <div class="brand">🌦️ <span>WeatherView</span></div>
-        <h1>Welcome back</h1>
-        <p class="auth-subtitle">Log in to see your weather dashboard.</p>
+        <a href="/" class="back-link">← Back</a>
+        <div class="brand"><%= portal === 'admin' ? '🛡️' : '🌦️' %> <span>WeatherView</span></div>
+        <h1><%= portal === 'admin' ? 'Admin Sign In' : 'Welcome back' %></h1>
+        <p class="auth-subtitle"><%= portal === 'admin' ? 'Sign in with an admin account to manage the site.' : 'Log in to see your weather dashboard.' %></p>
 
         <% if (notice) { %> <div class="notice-box"><%= notice %></div> <% } %>
         <% if (error) { %> <div class="error-box"><%= error %></div> <% } %>
 
         <form action="/login" method="POST" class="auth-form">
+            <input type="hidden" name="portal" value="<%= portal %>">
+
             <label for="email">Email</label>
             <input type="email" id="email" name="email" required autofocus>
 
@@ -22,7 +25,9 @@
             <button type="submit" class="btn-primary">Log In</button>
         </form>
 
-        <p class="auth-switch">Don't have an account? <a href="/register">Create one</a></p>
+        <% if (portal !== 'admin') { %>
+            <p class="auth-switch">Don't have an account? <a href="/register">Create one</a></p>
+        <% } %>
     </div>
 </body>
 </html>
