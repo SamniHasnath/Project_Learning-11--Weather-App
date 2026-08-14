@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'API Monitoring · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin-api' }) %>
+
+        <main class="content">
+            <h1 class="page-title">API Monitoring</h1>
+            <p class="field-hint">Tracks real outbound calls this app makes to OpenWeatherMap - cached lookups aren't counted since no request actually goes out.</p>
+
+            <div class="stats-row">
+                <div class="glass-card stat-tile">
+                    <span>API Requests</span>
+                    <strong><%= stats.total %></strong>
+                </div>
+                <div class="glass-card stat-tile">
+                    <span>Successful</span>
+                    <strong><%= stats.success %></strong>
+                </div>
+                <div class="glass-card stat-tile">
+                    <span>Failed</span>
+                    <strong><%= stats.failed %></strong>
+                </div>
+                <div class="glass-card stat-tile">
+                    <span>Success Rate</span>
+                    <strong><%= stats.rate %>%</strong>
+                </div>
+            </div>
+
+            <%
+                function roundedTopBarPath(x, yTop, yBase, w, r) {
+                    return `M${x},${yBase} L${x},${yTop + r} Q${x},${yTop} ${x + r},${yTop}`
+                        + ` L${x + w - r},${yTop} Q${x + w},${yTop} ${x + w},${yTop + r}`
+                        + ` L${x + w},${yBase} Z`;
+                }
+                const barChartW = 700, barChartH = 170, barPadX = 16, barPadY = 28;
+                const maxCount = Math.max(...perDay.map(d => d.count), 1);
+                const barStep = (barChartW - barPadX * 2) / perDay.length;
+                const barWidth = Math.min(24, barStep - 4);
+                const barBaseline = barChartH - barPadY;
+                const peakIdx = perDay.reduce((best, d, i, arr) => d.count > arr[best].count ? i : best, 0);
+            %>
+            <div class="glass-card activity-chart-card">
+                <h3>Requests Per Day (last 14 days)</h3>
+                <% if (!stats.total) { %>
+                    <p class="muted">No API requests logged yet.</p>
+                <% } else { %>
+                    <svg viewBox="0 0 <%= barChartW %> <%= barChartH %>" class="activity-svg" role="img" aria-label="API requests per day over the last 14 days, peak <%= maxCount %>">
+                        <line x1="<%= barPadX %>" y1="<%= barBaseline %>" x2="<%= barChartW - barPadX %>" y2="<%= barBaseline %>" class="chart-baseline" />
+                        <% perDay.forEach((d, i) => { %>
+                            <% const x = barPadX + i * barStep + (barStep - barWidth) / 2; %>
+                            <% const barH = (d.count / maxCount) * (barChartH - barPadY * 2); %>
+                            <% const yTop = barBaseline - barH; %>
+                            <path d="<%= roundedTopBarPath(x, d.count === 0 ? barBaseline : yTop, barBaseline, barWidth, 4) %>" class="chart-bar">
+                                <title><%= new Date(d.date).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }) %>: <%= d.count %> request<%= d.count === 1 ? '' : 's' %></title>
+                            </path>
+                            <% if (i === peakIdx && d.count > 0) { %>
+                                <text x="<%= x + barWidth / 2 %>" y="<%= (yTop - 6).toFixed(1) %>" text-anchor="middle" class="chart-value-label"><%= d.count %></text>
+                            <% } %>
+                            <% if (i % 2 === 0) { %>
+                                <text x="<%= x + barWidth / 2 %>" y="<%= barChartH - 6 %>" text-anchor="middle" class="chart-axis-label"><%= new Date(d.date).toLocaleDateString('en', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }) %></text>
+                            <% } %>
+                        <% }) %>
+                    </svg>
+                <% } %>
+            </div>
+
+            <div class="glass-card padded-card">
+                <h3>Endpoint Breakdown</h3>
+                <% if (!endpoints.length) { %>
+                    <p class="muted">No API requests logged yet.</p>
+                <% } else { %>
+                    <table class="user-table">
+                        <thead>
+                            <tr><th>Endpoint</th><th>Requests</th><th>Success</th><th>Success Rate</th></tr>
+                        </thead>
+                        <tbody>
+                            <% endpoints.forEach(e => { %>
+                                <tr>
+                                    <td class="mono"><%= e.endpoint %></td>
+                                    <td><%= e.total %></td>
+                                    <td><%= e.success %></td>
+                                    <td><span class="status-badge <%= e.rate >= 95 ? 'status-active' : 'status-disabled' %>"><%= e.rate %>%</span></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
