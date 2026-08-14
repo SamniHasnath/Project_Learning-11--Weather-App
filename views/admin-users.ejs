@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Users · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin-users' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Users</h1>
+
+            <div class="glass-card padded-card">
+                <form action="/admin/users" method="GET" class="filter-row">
+                    <input type="text" name="q" value="<%= q %>" placeholder="Search name or email..." class="filter-input">
+                    <button type="submit" class="btn-secondary btn-small">Search</button>
+                    <a href="/admin/users?status=all&q=<%= encodeURIComponent(q) %>" class="filter-link <%= status === 'all' ? 'active' : '' %>">All</a>
+                    <a href="/admin/users?status=active&q=<%= encodeURIComponent(q) %>" class="filter-link <%= status === 'active' ? 'active' : '' %>">Active</a>
+                    <a href="/admin/users?status=disabled&q=<%= encodeURIComponent(q) %>" class="filter-link <%= status === 'disabled' ? 'active' : '' %>">Disabled</a>
+                </form>
+            </div>
+
+            <div class="glass-card padded-card">
+                <% if (!users.length) { %>
+                    <p class="muted">No users match this search.</p>
+                <% } else { %>
+                    <table class="user-table">
+                        <thead>
+                            <tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody>
+                            <% users.forEach(u => { %>
+                                <tr>
+                                    <td><%= u.name %></td>
+                                    <td><%= u.email %></td>
+                                    <td><span class="role-badge role-<%= u.role %>"><%= u.role %></span></td>
+                                    <td><span class="status-badge status-<%= u.status %>"><%= u.status %></span></td>
+                                    <td><%= new Date(u.created_at).toLocaleDateString() %></td>
+                                    <td class="actions-cell">
+                                        <% if (u.id !== user.id) { %>
+                                            <form action="/admin/users/<%= u.id %>/role" method="POST">
+                                                <input type="hidden" name="role" value="<%= u.role === 'admin' ? 'user' : 'admin' %>">
+                                                <button type="submit" class="btn-secondary btn-small">
+                                                    <%= u.role === 'admin' ? 'Demote' : 'Promote' %>
+                                                </button>
+                                            </form>
+                                            <form action="/admin/users/<%= u.id %>/status" method="POST">
+                                                <input type="hidden" name="status" value="<%= u.status === 'active' ? 'disabled' : 'active' %>">
+                                                <button type="submit" class="btn-secondary btn-small">
+                                                    <%= u.status === 'active' ? 'Disable' : 'Activate' %>
+                                                </button>
+                                            </form>
+                                            <form action="/admin/users/<%= u.id %>/delete" method="POST" data-confirm="Delete this user and their history?">
+                                                <button type="submit" class="btn-danger btn-small">Delete</button>
+                                            </form>
+                                        <% } else { %>
+                                            <span class="muted">(you)</span>
+                                        <% } %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
