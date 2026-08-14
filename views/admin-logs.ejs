@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Activity Logs · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin-logs' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Activity Logs</h1>
+
+            <div class="glass-card padded-card">
+                <div class="card-head-row">
+                    <form action="/admin/logs" method="GET" class="filter-row">
+                        <input type="text" name="q" value="<%= q %>" placeholder="Filter by user or action..." class="filter-input">
+                        <button type="submit" class="btn-secondary btn-small">Search</button>
+                    </form>
+                    <form action="/admin/logs/clear" method="POST" data-confirm="Clear the activity log? This doesn't delete anyone's search history.">
+                        <button type="submit" class="btn-danger btn-small">🗑️ Clear logs</button>
+                    </form>
+                </div>
+                <p class="field-hint">"Clear logs" only clears this audit trail (logins, role changes, etc.) - it never touches anyone's saved search history.</p>
+            </div>
+
+            <div class="glass-card padded-card">
+                <% if (!logs.length) { %>
+                    <p class="muted">No matching activity.</p>
+                <% } else { %>
+                    <table class="user-table">
+                        <thead>
+                            <tr><th>User</th><th>Action</th><th>Time</th></tr>
+                        </thead>
+                        <tbody>
+                            <% logs.forEach(l => { %>
+                                <tr>
+                                    <td><%= l.user_name %></td>
+                                    <td><%= l.action %></td>
+                                    <td class="mono"><%= new Date(l.created_at).toLocaleString() %></td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                <% } %>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
