@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Weather Activity · ' + siteName }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'admin-activity' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Weather Activity</h1>
+
+            <%
+                function roundedTopBarPath(x, yTop, yBase, w, r) {
+                    return `M${x},${yBase} L${x},${yTop + r} Q${x},${yTop} ${x + r},${yTop}`
+                        + ` L${x + w - r},${yTop} Q${x + w},${yTop} ${x + w},${yTop + r}`
+                        + ` L${x + w},${yBase} Z`;
+                }
+                const barChartW = 700, barChartH = 170, barPadX = 16, barPadY = 28;
+                const totalSearches = searchesPerDay.reduce((s, d) => s + d.count, 0);
+                const maxCount = Math.max(...searchesPerDay.map(d => d.count), 1);
+                const barStep = (barChartW - barPadX * 2) / searchesPerDay.length;
+                const barWidth = Math.min(24, barStep - 4);
+                const barBaseline = barChartH - barPadY;
+                const peakIdx = searchesPerDay.reduce((best, d, i, arr) => d.count > arr[best].count ? i : best, 0);
+            %>
+            <div class="glass-card activity-chart-card">
+                <h3>Searches Per Day (last 14 days)</h3>
+                <% if (!totalSearches) { %>
+                    <p class="muted">No searches yet.</p>
+                <% } else { %>
+                    <svg viewBox="0 0 <%= barChartW %> <%= barChartH %>" class="activity-svg" role="img" aria-label="Searches per day over the last 14 days, peak <%= maxCount %>">
+                        <line x1="<%= barPadX %>" y1="<%= barBaseline %>" x2="<%= barChartW - barPadX %>" y2="<%= barBaseline %>" class="chart-baseline" />
+                        <% searchesPerDay.forEach((d, i) => { %>
+                            <% const x = barPadX + i * barStep + (barStep - barWidth) / 2; %>
+                            <% const barH = (d.count / maxCount) * (barChartH - barPadY * 2); %>
+                            <% const yTop = barBaseline - barH; %>
+                            <path d="<%= roundedTopBarPath(x, d.count === 0 ? barBaseline : yTop, barBaseline, barWidth, 4) %>" class="chart-bar">
+                                <title><%= new Date(d.date).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' }) %>: <%= d.count %> search<%= d.count === 1 ? '' : 'es' %></title>
+                            </path>
+                            <% if (i === peakIdx && d.count > 0) { %>
+                                <text x="<%= x + barWidth / 2 %>" y="<%= (yTop - 6).toFixed(1) %>" text-anchor="middle" class="chart-value-label"><%= d.count %></text>
+                            <% } %>
+                            <% if (i % 2 === 0) { %>
+                                <text x="<%= x + barWidth / 2 %>" y="<%= barChartH - 6 %>" text-anchor="middle" class="chart-axis-label"><%= new Date(d.date).toLocaleDateString('en', { month: 'numeric', day: 'numeric', timeZone: 'UTC' }) %></text>
+                            <% } %>
+                        <% }) %>
+                    </svg>
+                <% } %>
+            </div>
+
+            <div class="admin-grid">
+                <div class="glass-card padded-card">
+                    <h3>Most Searched Cities</h3>
+                    <% if (!topCities.length) { %>
+                        <p class="muted">No searches yet.</p>
+                    <% } else { %>
+                        <ul class="bar-list">
+                            <% const maxSearches = topCities[0].searches; %>
+                            <% topCities.forEach(c => { %>
+                                <li>
+                                    <span class="bar-label"><%= c.city %></span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: <%= Math.round((c.searches / maxSearches) * 100) %>%"></span></span>
+                                    <span class="bar-value"><%= c.searches %></span>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    <% } %>
+                </div>
+
+                <div class="glass-card padded-card">
+                    <h3>Most Active Users</h3>
+                    <% if (!topUsers.length) { %>
+                        <p class="muted">No searches yet.</p>
+                    <% } else { %>
+                        <ul class="bar-list">
+                            <% const maxUserSearches = topUsers[0].searches; %>
+                            <% topUsers.forEach(u => { %>
+                                <li>
+                                    <span class="bar-label"><%= u.name %></span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: <%= Math.round((u.searches / maxUserSearches) * 100) %>%"></span></span>
+                                    <span class="bar-value"><%= u.searches %></span>
+                                </li>
+                            <% }) %>
+                        </ul>
+                    <% } %>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
