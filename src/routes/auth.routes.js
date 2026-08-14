@@ -9,13 +9,15 @@ const { registerValidators, loginValidators, firstErrorMessage } = require("../m
 
 router.get("/login", requireGuest, (req, res) => {
     const notice = req.query.deleted === "1" ? "Your account has been deleted." : null;
-    res.render("auth/login", { error: null, notice });
+    const portal = req.query.portal === "admin" ? "admin" : "user";
+    res.render("auth/login", { error: null, notice, portal });
 });
 
 router.post("/login", requireGuest, authLimiter, loginValidators, async (req, res) => {
+    const portal = req.body.portal === "admin" ? "admin" : "user";
     const validationError = firstErrorMessage(req);
     if (validationError) {
-        return res.status(400).render("auth/login", { error: validationError });
+        return res.status(400).render("auth/login", { error: validationError, notice: null, portal });
     }
 
     const { email, password } = req.body;
@@ -25,13 +27,24 @@ router.post("/login", requireGuest, authLimiter, loginValidators, async (req, re
     if (!passwordOk) {
         // Same message whether the email or the password was wrong, so a
         // login attempt can't be used to enumerate registered accounts.
-        return res.status(401).render("auth/login", { error: "Invalid email or password." });
+        return res.status(401).render("auth/login", { error: "Invalid email or password.", notice: null, portal });
     }
 
     if (user.status === "disabled") {
         // Same generic message as a wrong password, for the same
         // anti-enumeration reasoning - don't reveal *why* it failed.
-        return res.status(401).render("auth/login", { error: "Invalid email or password." });
+        return res.status(401).render("auth/login", { error: "Invalid email or password.", notice: null, portal });
+    }
+
+    if (portal === "admin" && user.role !== "admin") {
+        // Credentials were valid, they just picked the wrong door - this is
+        // a self-service correction, not a security bypass, so it's fine to
+        // be specific here (unlike the generic message above).
+        return res.status(403).render("auth/login", {
+            error: "This account doesn't have admin access. Try the user sign-in instead.",
+            notice: null,
+            portal,
+        });
     }
 
     req.session.regenerate((err) => {
