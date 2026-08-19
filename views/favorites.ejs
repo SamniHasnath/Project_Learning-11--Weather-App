@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Favorites · WeatherView' }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'favorites' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Favorites</h1>
+
+            <% if (favoritesWeather.length) { %>
+                <div class="favorites-grid">
+                    <% favoritesWeather.forEach(fav => { %>
+                        <div class="glass-card favorite-card">
+                            <form action="/favorites/<%= fav.id %>/remove" method="POST" class="favorite-remove">
+                                <button type="submit" title="Remove from favorites">✕</button>
+                            </form>
+                            <% if (fav.weather) { %>
+                                <form action="/weather" method="POST" class="favorite-open">
+                                    <input type="hidden" name="city" value="<%= fav.city %>">
+                                    <input type="hidden" name="returnView" value="weather">
+                                    <button type="submit" class="favorite-open-btn">
+                                        <img src="https://openweathermap.org/img/wn/<%= fav.weather.icon %>.png" alt="">
+                                        <span class="favorite-city"><%= fav.city %></span>
+                                        <strong class="js-temp" data-c="<%= fav.weather.temp %>"><%= fav.weather.temp %>°</strong>
+                                    </button>
+                                </form>
+                            <% } else { %>
+                                <span class="favorite-city"><%= fav.city %></span>
+                                <span class="muted">Unavailable</span>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-state glass-card">
+                    <div class="empty-icon"><svg class="nav-icon"><use href="#i-star"/></svg></div>
+                    <h3>No favorite cities yet</h3>
+                    <p>Star a city from the Weather page to pin it here.</p>
+                </div>
+            <% } %>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/units.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
