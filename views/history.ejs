@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'History · WeatherView' }) %>
+</head>
+<body class="dash-body">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'history' }) %>
+
+        <main class="content">
+            <div class="card-head-row">
+                <h1 class="page-title" style="margin-bottom: 0;">History</h1>
+                <% if (history.length) { %>
+                    <form action="/history/clear" method="POST" data-confirm="Clear your entire search history?">
+                        <button type="submit" class="btn-clear">Clear all</button>
+                    </form>
+                <% } %>
+            </div>
+
+            <% if (history.length) { %>
+                <div class="history-list">
+                    <% history.forEach(item => { %>
+                        <form action="/weather" method="POST" class="history-pill">
+                            <input type="hidden" name="city" value="<%= item.city %>">
+                            <input type="hidden" name="returnView" value="weather">
+                            <button type="submit"><%= item.city %><% if (item.temp !== null) { %> · <span class="js-temp" data-c="<%= item.temp %>"><%= item.temp %>°</span><% } %></button>
+                        </form>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="empty-state glass-card">
+                    <div class="empty-icon"><svg class="nav-icon"><use href="#i-clock"/></svg></div>
+                    <h3>No search history yet</h3>
+                    <p>Cities you search will show up here.</p>
+                </div>
+            <% } %>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/units.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
