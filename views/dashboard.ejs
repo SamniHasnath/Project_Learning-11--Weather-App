@@ -171,7 +171,17 @@
                 </div>
             <% } else { %>
                 <div class="empty-state glass-card">
-                    <p>Search a city or use your location to see the forecast.</p>
+                    <div class="empty-icon"><svg class="nav-icon"><use href="#i-cloud"/></svg></div>
+                    <h3>Search for a city to get started</h3>
+                    <p>Type a city name above, or tap 📍 to use your current location.</p>
+                    <div class="empty-suggestions">
+                        <% ['London', 'New York', 'Tokyo', 'Sydney'].forEach(city => { %>
+                            <form action="/weather" method="POST" class="history-pill">
+                                <input type="hidden" name="city" value="<%= city %>">
+                                <button type="submit"><%= city %></button>
+                            </form>
+                        <% }) %>
+                    </div>
                 </div>
             <% } %>
 
