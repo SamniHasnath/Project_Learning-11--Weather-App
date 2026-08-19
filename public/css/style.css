@@ -362,7 +362,32 @@ body.light-mode .hero-visual { background-image: linear-gradient(160deg, #eaf1fd
 .history-pill button:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
 
 /* --- 10. EMPTY STATE / ERROR --- */
-.empty-state { padding: 3rem 2rem; text-align: center; color: var(--text-muted); margin-bottom: 1.5rem; }
+.empty-state {
+    padding: 3rem 2rem;
+    text-align: center;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+}
+.empty-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--card-bg-soft);
+    border: 1px solid var(--border-color);
+    color: var(--accent-blue);
+    margin-bottom: 0.4rem;
+}
+.empty-icon .nav-icon { width: 28px; height: 28px; stroke-width: 1.6; }
+.empty-state h3 { color: var(--text-main); font-size: 1.1rem; }
+.empty-state p { max-width: 360px; }
+.empty-suggestions { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center; margin-top: 0.6rem; }
 
 .error-box {
     background: rgba(248, 113, 113, 0.12);
