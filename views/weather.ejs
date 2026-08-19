@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Weather · WeatherView' }) %>
+</head>
+<body class="dash-body <%= weatherInfo ? 'weather-' + weatherInfo.main : '' %>">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'weather' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Weather</h1>
+
+            <div class="topbar">
+                <form action="/weather" method="POST" id="search-form" class="search-box">
+                    <input type="hidden" name="returnView" value="weather">
+                    <input type="text" name="city" id="city-input" placeholder="Search city..." required>
+                    <button type="submit" class="btn-primary">Search</button>
+                </form>
+                <form action="/weather/coords" method="POST" id="geo-form" class="geo-form">
+                    <input type="hidden" name="returnView" value="weather">
+                    <input type="hidden" name="lat" id="geo-lat">
+                    <input type="hidden" name="lon" id="geo-lon">
+                    <button type="button" id="geo-btn" title="Use my location" class="btn-secondary" data-auto-geo="<%= autoGeo ? 'true' : 'false' %>">📍</button>
+                    <span id="geo-status" class="geo-status" role="status"></span>
+                </form>
+                <button type="button" id="unit-toggle" class="btn-secondary btn-small" aria-pressed="false" title="Toggle °C/°F">°C</button>
+            </div>
+
+            <% if (error) { %> <div class="error-box"><%= error %></div> <% } %>
+
+            <% if (weatherInfo) { %>
+                <%
+                    const localTime = (unixSec) =>
+                        new Date((unixSec + weatherInfo.timezoneOffset) * 1000)
+                            .toLocaleTimeString('en', { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' });
+                    const nowSec = Math.floor(Date.now() / 1000);
+                    const daylight = weatherInfo.sunset - weatherInfo.sunrise;
+                    const dayFraction = daylight > 0 ? Math.min(1, Math.max(0, (nowSec - weatherInfo.sunrise) / daylight)) : 0;
+                    const gaugeR = 68, gaugeCx = 100, gaugeCy = 84;
+                    const sunAngleRad = (180 - dayFraction * 180) * Math.PI / 180;
+                    const sunX = (gaugeCx + gaugeR * Math.cos(sunAngleRad)).toFixed(1);
+                    const sunY = (gaugeCy - gaugeR * Math.sin(sunAngleRad)).toFixed(1);
+                %>
+                <div class="dashboard-grid">
+                    <div class="glass-card main-card hero-visual">
+                        <div class="main-card-head">
+                            <h2><%= weatherInfo.city %>, <%= weatherInfo.country %></h2>
+                            <% if (favoriteId) { %>
+                                <form action="/favorites/<%= favoriteId %>/remove" method="POST">
+                                    <button type="submit" class="btn-star active" title="Remove from favorites">★</button>
+                                </form>
+                            <% } else { %>
+                                <form action="/favorites/add" method="POST">
+                                    <input type="hidden" name="city" value="<%= weatherInfo.city %>">
+                                    <input type="hidden" name="country" value="<%= weatherInfo.country %>">
+                                    <button type="submit" class="btn-star" title="Add to favorites">☆</button>
+                                </form>
+                            <% } %>
+                        </div>
+                        <p class="today-label"><%= new Date().toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' }) %></p>
+                        <div class="hero-weather">
+                            <img src="https://openweathermap.org/img/wn/<%= weatherInfo.icon %>@4x.png" alt="<%= weatherInfo.description %>">
+                            <div class="temp-display js-temp" data-c="<%= weatherInfo.temp %>" data-show-unit="true"><%= weatherInfo.temp %>°C</div>
+                        </div>
+                        <p class="desc-text"><%= weatherInfo.description %> · Feels like <span class="js-temp" data-c="<%= weatherInfo.feels_like %>"><%= weatherInfo.feels_like %>°</span></p>
+                    </div>
+
+                    <div class="side-stack">
+                        <div class="highlights-card glass-card">
+                            <h3>Today's Details</h3>
+                            <div class="metrics-grid">
+                                <div class="metric"><span>Humidity</span><strong><%= weatherInfo.humidity %>%</strong></div>
+                                <div class="metric"><span>Wind</span><strong><%= weatherInfo.wind %> m/s</strong></div>
+                                <div class="metric"><span>Visibility</span><strong><%= weatherInfo.visibility %> km</strong></div>
+                                <div class="metric"><span>Pressure</span><strong><%= weatherInfo.pressure %> hPa</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="sun-card glass-card">
+                            <h3>Sunrise &amp; Sunset</h3>
+                            <svg viewBox="0 0 200 100" class="sun-svg" role="img" aria-label="Sun position between sunrise <%= localTime(weatherInfo.sunrise) %> and sunset <%= localTime(weatherInfo.sunset) %>">
+                                <path d="M<%= gaugeCx - gaugeR %>,<%= gaugeCy %> A<%= gaugeR %>,<%= gaugeR %> 0 0 1 <%= gaugeCx + gaugeR %>,<%= gaugeCy %>" class="sun-arc" />
+                                <circle cx="<%= sunX %>" cy="<%= sunY %>" r="6" class="sun-dot" />
+                            </svg>
+                            <div class="sun-times">
+                                <span>🌅 <%= localTime(weatherInfo.sunrise) %></span>
+                                <span>🌇 <%= localTime(weatherInfo.sunset) %></span>
+                            </div>
+                        </div>
+
+                        <div class="glass-card aqi-card">
+                            <h3>Air Quality</h3>
+                            <% if (weatherInfo.airQuality) { %>
+                                <div class="aqi-headline">
+                                    <strong class="aqi-<%= weatherInfo.airQuality.index %>"><%= weatherInfo.airQuality.index %></strong>
+                                    <span class="aqi-<%= weatherInfo.airQuality.index %>"><%= weatherInfo.airQuality.label %></span>
+                                </div>
+                                <div class="aqi-breakdown">
+                                    <div class="aqi-chip"><span>PM2.5</span><strong><%= weatherInfo.airQuality.pm2_5 %></strong></div>
+                                    <div class="aqi-chip"><span>O₃</span><strong><%= weatherInfo.airQuality.o3 %></strong></div>
+                                    <div class="aqi-chip"><span>SO₂</span><strong><%= weatherInfo.airQuality.so2 %></strong></div>
+                                </div>
+                            <% } else { %>
+                                <p class="muted">Air quality data unavailable for this location.</p>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% } else { %>
+                <div class="empty-state glass-card">
+                    <div class="empty-icon"><svg class="nav-icon"><use href="#i-cloud"/></svg></div>
+                    <h3>Search for a city to see current conditions</h3>
+                    <p>Type a city name above, or tap 📍 to use your current location.</p>
+                </div>
+            <% } %>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/geo.js"></script>
+    <script src="/js/units.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
