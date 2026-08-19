@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%- include('partials/head', { title: 'Forecast · WeatherView' }) %>
+</head>
+<body class="dash-body <%= weatherInfo ? 'weather-' + weatherInfo.main : '' %>">
+
+    <div class="app-layout">
+        <%- include('partials/sidebar', { user, active: 'forecast' }) %>
+
+        <main class="content">
+            <h1 class="page-title">Forecast</h1>
+
+            <div class="topbar">
+                <form action="/weather" method="POST" id="search-form" class="search-box">
+                    <input type="hidden" name="returnView" value="forecast">
+                    <input type="text" name="city" id="city-input" placeholder="Search city..." required>
+                    <button type="submit" class="btn-primary">Search</button>
+                </form>
+                <form action="/weather/coords" method="POST" id="geo-form" class="geo-form">
+                    <input type="hidden" name="returnView" value="forecast">
+                    <input type="hidden" name="lat" id="geo-lat">
+                    <input type="hidden" name="lon" id="geo-lon">
+                    <button type="button" id="geo-btn" title="Use my location" class="btn-secondary" data-auto-geo="<%= autoGeo ? 'true' : 'false' %>">📍</button>
+                    <span id="geo-status" class="geo-status" role="status"></span>
+                </form>
+                <button type="button" id="unit-toggle" class="btn-secondary btn-small" aria-pressed="false" title="Toggle °C/°F">°C</button>
+            </div>
+
+            <% if (error) { %> <div class="error-box"><%= error %></div> <% } %>
+
+            <% if (weatherInfo) { %>
+                <%
+                    const dailyTemps = weatherInfo.daily.map(d => Math.round(d.main.temp));
+                    const chartW = 700, chartH = 150, padX = 24, padY = 28;
+                    const minT = Math.min(...dailyTemps);
+                    const maxT = Math.max(...dailyTemps);
+                    const range = Math.max(maxT - minT, 1);
+                    const stepX = (chartW - padX * 2) / (dailyTemps.length - 1);
+                    const points = dailyTemps.map((t, i) => ({
+                        x: padX + i * stepX,
+                        y: chartH - padY - ((t - minT) / range) * (chartH - padY * 2),
+                        t,
+                        day: weatherInfo.daily[i],
+                    }));
+                    const linePath = points.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+                    const areaPath = linePath
+                        + ` L${points[points.length - 1].x.toFixed(1)},${(chartH - padY).toFixed(1)}`
+                        + ` L${points[0].x.toFixed(1)},${(chartH - padY).toFixed(1)} Z`;
+                    const maxIdx = dailyTemps.indexOf(maxT);
+                    const minIdx = dailyTemps.indexOf(minT);
+                %>
+                <p class="today-label" style="margin-bottom: 1rem;"><%= weatherInfo.city %>, <%= weatherInfo.country %></p>
+
+                <h3 class="forecast-heading">Next 24 Hours</h3>
+                <div class="forecast-row">
+                    <% weatherInfo.hourly.forEach((hour, i) => { %>
+                        <div class="f-item glass-card">
+                            <p><%= i === 0 ? 'Now' : new Date(hour.dt * 1000).toLocaleTimeString('en', { hour: 'numeric' }) %></p>
+                            <img src="https://openweathermap.org/img/wn/<%= hour.weather[0].icon %>.png" alt="">
+                            <strong class="js-temp" data-c="<%= Math.round(hour.main.temp) %>"><%= Math.round(hour.main.temp) %>°</strong>
+                            <span class="pop-label">💧 <%= Math.round((hour.pop || 0) * 100) %>%</span>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <h3 class="forecast-heading">5-Day Forecast</h3>
+                <div class="forecast-row">
+                    <% weatherInfo.daily.forEach(day => { %>
+                        <div class="f-item glass-card">
+                            <p><%= new Date(day.dt * 1000).toLocaleDateString('en', {weekday: 'short'}) %></p>
+                            <img src="https://openweathermap.org/img/wn/<%= day.weather[0].icon %>.png" alt="">
+                            <strong class="js-temp" data-c="<%= Math.round(day.main.temp) %>"><%= Math.round(day.main.temp) %>°</strong>
+                        </div>
+                    <% }) %>
+                </div>
+
+                <div class="glass-card trend-card">
+                    <h3>5-Day Temperature Trend</h3>
+                    <svg viewBox="0 0 <%= chartW %> <%= chartH %>" class="trend-svg" role="img" aria-label="5-day temperature trend, from <%= minT %> to <%= maxT %> degrees Celsius">
+                        <line x1="<%= padX %>" y1="<%= chartH - padY %>" x2="<%= chartW - padX %>" y2="<%= chartH - padY %>" class="chart-baseline" />
+                        <path d="<%= areaPath %>" class="chart-area" />
+                        <path d="<%= linePath %>" class="chart-line" />
+                        <% points.forEach((p, i) => { %>
+                            <text x="<%= p.x.toFixed(1) %>" y="<%= chartH - 6 %>" text-anchor="middle" class="chart-axis-label">
+                                <%= new Date(p.day.dt * 1000).toLocaleDateString('en', {weekday: 'short'}) %>
+                            </text>
+                            <% if (i === maxIdx || i === minIdx) { %>
+                                <text x="<%= p.x.toFixed(1) %>" y="<%= (p.y - 12).toFixed(1) %>" text-anchor="middle" class="chart-value-label js-temp" data-c="<%= p.t %>"><%= p.t %>°</text>
+                            <% } %>
+                            <circle cx="<%= p.x.toFixed(1) %>" cy="<%= p.y.toFixed(1) %>" r="4" class="chart-dot">
+                                <title><%= new Date(p.day.dt * 1000).toLocaleDateString('en', {weekday: 'long'}) %>: <%= p.t %>°C</title>
+                            </circle>
+                        <% }) %>
+                    </svg>
+                </div>
+            <% } else { %>
+                <div class="empty-state glass-card">
+                    <div class="empty-icon"><svg class="nav-icon"><use href="#i-calendar"/></svg></div>
+                    <h3>Search for a city to see its forecast</h3>
+                    <p>Type a city name above, or tap 📍 to use your current location.</p>
+                </div>
+            <% } %>
+        </main>
+    </div>
+
+    <script src="/js/theme.js"></script>
+    <script src="/js/geo.js"></script>
+    <script src="/js/units.js"></script>
+    <script src="/js/confirm-actions.js"></script>
+</body>
+</html>
