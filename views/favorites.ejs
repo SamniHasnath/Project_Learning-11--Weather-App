@@ -11,6 +11,11 @@
         <main class="content">
             <h1 class="page-title">Favorites</h1>
 
+            <form action="/favorites/add" method="POST" class="search-box favorites-add-form">
+                <input type="text" name="city" placeholder="Add a city to favorites..." required>
+                <button type="submit" class="btn-primary">Add</button>
+            </form>
+
             <% if (favoritesWeather.length) { %>
                 <div class="favorites-grid">
                     <% favoritesWeather.forEach(fav => { %>
@@ -22,10 +27,11 @@
                                 <form action="/weather" method="POST" class="favorite-open">
                                     <input type="hidden" name="city" value="<%= fav.city %>">
                                     <input type="hidden" name="returnView" value="weather">
-                                    <button type="submit" class="favorite-open-btn">
-                                        <img src="https://openweathermap.org/img/wn/<%= fav.weather.icon %>.png" alt="">
+                                    <button type="submit" class="favorite-open-btn" title="Open full weather for <%= fav.city %>">
+                                        <img src="https://openweathermap.org/img/wn/<%= fav.weather.icon %>.png" alt="<%= fav.weather.description %>">
                                         <span class="favorite-city"><%= fav.city %></span>
                                         <strong class="js-temp" data-c="<%= fav.weather.temp %>"><%= fav.weather.temp %>°</strong>
+                                        <span class="favorite-desc"><%= fav.weather.description %></span>
                                     </button>
                                 </form>
                             <% } else { %>
