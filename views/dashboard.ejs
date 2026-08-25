@@ -60,6 +60,11 @@
                             <div class="temp-display js-temp" data-c="<%= weatherInfo.temp %>" data-show-unit="true"><%= weatherInfo.temp %>°C</div>
                         </div>
                         <p class="desc-text"><%= weatherInfo.description %> · Feels like <span class="js-temp" data-c="<%= weatherInfo.feels_like %>"><%= weatherInfo.feels_like %>°</span></p>
+                        <p class="hero-subline">
+                            <span class="js-temp" data-c="<%= weatherInfo.tempMax %>"><%= weatherInfo.tempMax %>°</span>&nbsp;/&nbsp;<span class="js-temp" data-c="<%= weatherInfo.tempMin %>"><%= weatherInfo.tempMin %>°</span>
+                            <span class="hero-subline-sep">·</span>
+                            Updated <%= localTime(weatherInfo.observedAt) %>
+                        </p>
                     </div>
 
                     <div class="side-stack">
@@ -70,6 +75,11 @@
                                 <div class="metric"><span>Wind</span><strong><%= weatherInfo.wind %> m/s</strong></div>
                                 <div class="metric"><span>Visibility</span><strong><%= weatherInfo.visibility %> km</strong></div>
                                 <div class="metric"><span>Pressure</span><strong><%= weatherInfo.pressure %> hPa</strong></div>
+                                <div class="metric">
+                                    <span>UV Index</span>
+                                    <strong><%= weatherInfo.uvIndex !== null ? weatherInfo.uvIndex : '—' %></strong>
+                                    <% if (weatherInfo.uvRisk) { %><span class="metric-sub"><%= weatherInfo.uvRisk %></span><% } %>
+                                </div>
                             </div>
                         </div>
 
@@ -169,6 +179,45 @@
                         <% } %>
                     </div>
                 </div>
+
+                <div class="glass-card summary-card">
+                    <span class="summary-icon">⭐</span>
+                    <div>
+                        <h3>Smart Weather Summary</h3>
+                        <p><%= weatherInfo.summary %></p>
+                    </div>
+                </div>
+
+                <% if (weatherInfo.alerts.length) { %>
+                    <h3 class="forecast-heading">Weather Alerts</h3>
+                    <div class="alerts-list">
+                        <% weatherInfo.alerts.forEach(alert => { %>
+                            <div class="alert-card alert-<%= alert.severity %>">
+                                <span class="alert-icon">🚨</span>
+                                <div>
+                                    <strong><%= alert.label %></strong>
+                                    <p><%= alert.message %></p>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
+
+                <% if (weatherInfo.recommendations.length) { %>
+                    <h3 class="forecast-heading">Recommendations</h3>
+                    <div class="recommendations-grid">
+                        <% const recIcons = { umbrella: '☂️', sunscreen: '🧴', hydrate: '💧', outdoor: '🚶' }; %>
+                        <% weatherInfo.recommendations.forEach(rec => { %>
+                            <div class="glass-card recommendation-card">
+                                <span class="recommendation-icon"><%= recIcons[rec.type] || '💡' %></span>
+                                <div>
+                                    <strong><%= rec.label %></strong>
+                                    <p><%= rec.message %></p>
+                                </div>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } %>
             <% } else { %>
                 <div class="empty-state glass-card">
                     <div class="empty-icon"><svg class="nav-icon"><use href="#i-cloud"/></svg></div>
