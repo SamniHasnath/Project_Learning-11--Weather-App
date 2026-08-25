@@ -43,6 +43,14 @@ router.post("/settings/preferences", requireAuth, async (req, res) => {
     await renderSettings(req, res, { notice: "Settings updated." });
 });
 
+// Same preference the "Save search history" toggle in Settings controls,
+// but reachable directly from the History page without resubmitting every
+// other preference field.
+router.post("/history/save-history", requireAuth, async (req, res) => {
+    await userService.updateSaveHistoryPref(req.session.user.id, req.body.saveHistory === "on");
+    res.redirect("/history");
+});
+
 router.post("/settings/password", requireAuth, passwordChangeValidators, async (req, res) => {
     const validationError = firstErrorMessage(req);
     if (validationError) {
