@@ -14,7 +14,9 @@
 
             <% if (!pins.length) { %>
                 <div class="empty-state glass-card">
-                    <p>Add a few favorite cities from the dashboard to see them here.</p>
+                    <div class="empty-icon"><svg class="nav-icon"><use href="#i-map-pin"/></svg></div>
+                    <h3>No favorite cities yet</h3>
+                    <p>Star a city from the Weather page to see it here on the map.</p>
                 </div>
             <% } else { %>
                 <div id="map" class="map-container glass-card"></div>
@@ -24,6 +26,7 @@
                     lon: p.weather.lon,
                     temp: p.weather.temp,
                     description: p.weather.description,
+                    icon: p.weather.icon,
                 }))).replace(/</g, '\\u003c') %></script>
             <% } %>
         </main>
