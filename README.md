@@ -6,6 +6,8 @@ Built with **Node.js**, **Express 5**, **EJS** (server-rendered, no frontend fra
 <img width="806" height="562" alt="image" src="https://github.com/user-attachments/assets/c4273da3-6f6b-4bf7-ac47-ff3438a2b2d0" />
 <img width="1503" height="682" alt="image" src="https://github.com/user-attachments/assets/c6472f5e-4701-4248-afd8-2658ce8d1e92" />
 <img width="1482" height="690" alt="image" src="https://github.com/user-attachments/assets/b109b11b-ccfc-4901-a9b0-10338ba8c453" />
+<img width="525" height="692" alt="image" src="https://github.com/user-attachments/assets/ea9f1b93-1676-4791-bd94-a1235f267485" />
+
 
 
 ---
