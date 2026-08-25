@@ -3,10 +3,10 @@
 A full-stack weather dashboard with authentication, role-based access control, and Postgres persistence. Every user gets a personal dashboard with live weather, forecasts, favorites, search history, and a map — admins get a full site-management panel on top.
 
 Built with **Node.js**, **Express 5**, **EJS** (server-rendered, no frontend framework/build step), and **PostgreSQL**, backed by the **OpenWeatherMap API**.
-<img width="506" height="562" alt="image" src="https://github.com/user-attachments/assets/c4273da3-6f6b-4bf7-ac47-ff3438a2b2d0" />
-<img width="503" height="682" alt="image" src="https://github.com/user-attachments/assets/c6472f5e-4701-4248-afd8-2658ce8d1e92" />
-<img width="482" height="690" alt="image" src="https://github.com/user-attachments/assets/b109b11b-ccfc-4901-a9b0-10338ba8c453" />
-<img width="425" height="692" alt="image" src="https://github.com/user-attachments/assets/ea9f1b93-1676-4791-bd94-a1235f267485" />
+<img width="506" height="362" alt="image" src="https://github.com/user-attachments/assets/c4273da3-6f6b-4bf7-ac47-ff3438a2b2d0" />
+<img width="503" height="382" alt="image" src="https://github.com/user-attachments/assets/c6472f5e-4701-4248-afd8-2658ce8d1e92" />
+<img width="482" height="390" alt="image" src="https://github.com/user-attachments/assets/b109b11b-ccfc-4901-a9b0-10338ba8c453" />
+<img width="425" height="392" alt="image" src="https://github.com/user-attachments/assets/ea9f1b93-1676-4791-bd94-a1235f267485" />
 
 
 
