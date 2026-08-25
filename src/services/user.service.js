@@ -150,6 +150,14 @@ async function updatePreferences(id, prefs) {
     return rows[0];
 }
 
+// Separate from updatePreferences (which overwrites every preference field
+// at once) so a lightweight control - like the toggle on the History page -
+// can flip this one flag without needing every other preference in the
+// request body too.
+async function updateSaveHistoryPref(id, saveHistory) {
+    await pool.query("UPDATE users SET save_history = $1 WHERE id = $2", [saveHistory, id]);
+}
+
 async function updateName(id, name) {
     const { rows } = await pool.query(
         "UPDATE users SET name = $1 WHERE id = $2 RETURNING id, name, email, role",
@@ -180,4 +188,5 @@ module.exports = {
     growthByMonth,
     getPreferences,
     updatePreferences,
+    updateSaveHistoryPref,
 };
