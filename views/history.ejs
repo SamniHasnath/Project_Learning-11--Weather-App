@@ -18,16 +18,36 @@
                 <% } %>
             </div>
 
+            <div class="glass-card padded-card history-pref-card">
+                <form action="/history/save-history" method="POST" class="history-pref-row">
+                    <span class="history-pref-label">Save search history</span>
+                    <label class="switch">
+                        <input type="checkbox" name="saveHistory" <%= saveHistory ? 'checked' : '' %>>
+                        <span class="slider"></span>
+                    </label>
+                    <button type="submit" class="btn-secondary btn-small">Save</button>
+                </form>
+                <span class="field-hint">When off, new searches won't be added here. Up to your 50 most recent unique cities are kept.</span>
+            </div>
+
             <% if (history.length) { %>
-                <div class="history-list">
+                <ul class="history-rows">
                     <% history.forEach(item => { %>
-                        <form action="/weather" method="POST" class="history-pill">
-                            <input type="hidden" name="city" value="<%= item.city %>">
-                            <input type="hidden" name="returnView" value="weather">
-                            <button type="submit"><%= item.city %><% if (item.temp !== null) { %> · <span class="js-temp" data-c="<%= item.temp %>"><%= item.temp %>°</span><% } %></button>
-                        </form>
+                        <li>
+                            <form action="/weather" method="POST">
+                                <input type="hidden" name="city" value="<%= item.city %>">
+                                <input type="hidden" name="returnView" value="weather">
+                                <button type="submit" class="history-row-btn" title="Search <%= item.city %> again">
+                                    <span class="history-row-city">
+                                        <%= item.city %><% if (item.country) { %>, <%= item.country %><% } %>
+                                        <% if (item.temp !== null) { %> · <span class="js-temp" data-c="<%= item.temp %>"><%= item.temp %>°</span><% } %>
+                                    </span>
+                                    <span class="history-row-time"><%= new Date(item.searched_at).toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %></span>
+                                </button>
+                            </form>
+                        </li>
                     <% }) %>
-                </div>
+                </ul>
             <% } else { %>
                 <div class="empty-state glass-card">
                     <div class="empty-icon"><svg class="nav-icon"><use href="#i-clock"/></svg></div>
