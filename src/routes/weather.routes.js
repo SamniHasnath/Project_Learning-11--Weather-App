@@ -99,8 +99,11 @@ router.get("/favorites", requireAuth, async (req, res) => {
 });
 
 router.get("/history", requireAuth, async (req, res) => {
-    const history = await historyService.recentForUser(req.session.user.id, 50);
-    res.render("history", { history });
+    const [history, prefs] = await Promise.all([
+        historyService.recentForUser(req.session.user.id, 50),
+        userService.getPreferences(req.session.user.id),
+    ]);
+    res.render("history", { history, saveHistory: prefs.save_history });
 });
 
 router.post("/weather", requireAuth, weatherLimiter, cityValidators, async (req, res) => {
