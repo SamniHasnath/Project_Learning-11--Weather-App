@@ -3,6 +3,7 @@
 A full-stack weather dashboard with authentication, role-based access control, and Postgres persistence. Every user gets a personal dashboard with live weather, forecasts, favorites, search history, and a map — admins get a full site-management panel on top.
 
 Built with **Node.js**, **Express 5**, **EJS** (server-rendered, no frontend framework/build step), and **PostgreSQL**, backed by the **OpenWeatherMap API**.
+<img width="806" height="562" alt="image" src="https://github.com/user-attachments/assets/c4273da3-6f6b-4bf7-ac47-ff3438a2b2d0" />
 
 ---
 
