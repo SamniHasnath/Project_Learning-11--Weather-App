@@ -71,7 +71,11 @@
                             <h3>Today's Details</h3>
                             <div class="metrics-grid">
                                 <div class="metric"><span>Humidity</span><strong><%= weatherInfo.humidity %>%</strong></div>
-                                <div class="metric"><span>Wind</span><strong><%= weatherInfo.wind %> m/s</strong></div>
+                                <div class="metric">
+                                    <span>Wind</span>
+                                    <strong><%= weatherInfo.wind %> m/s</strong>
+                                    <% if (weatherInfo.windDirection) { %><span class="metric-sub"><%= weatherInfo.windDirection %> · <%= weatherInfo.windDeg %>°</span><% } %>
+                                </div>
                                 <div class="metric"><span>Visibility</span><strong><%= weatherInfo.visibility %> km</strong></div>
                                 <div class="metric"><span>Pressure</span><strong><%= weatherInfo.pressure %> hPa</strong></div>
                             </div>
